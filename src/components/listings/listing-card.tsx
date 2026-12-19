@@ -1,10 +1,13 @@
 import Link from "next/link";
 import type { Listing } from "@/types/listing";
+import Image from "next/image";
 export function ListingCard({ listing }: { listing: Listing }) {
   return (
     <article className="overflow-hidden rounded-2xl border border-black/5 bg-white transition hover:-translate-y-1 hover:shadow-soft">
       <div className="aspect-[4/3] bg-mint">
-        <img
+        <Image
+          width={300}
+          height={300}
           src={
             listing.images?.[0] ||
             "https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=800"
