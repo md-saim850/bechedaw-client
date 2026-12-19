@@ -1,0 +1,37 @@
+import { betterAuth } from "better-auth";
+import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import { jwt } from "better-auth/plugins";
+import { db, client } from "@/lib/db";
+export const auth = betterAuth({
+  database: mongodbAdapter(db, { client }),
+  secret: process.env.BETTER_AUTH_SECRET,
+  baseURL: process.env.BETTER_AUTH_URL,
+  trustedOrigins: [process.env.CLIENT_URL || "http://localhost:3000"],
+  emailAndPassword: { enabled: true, minPasswordLength: 8, autoSignIn: true },
+  plugins: [jwt()],
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        required: true,
+        defaultValue: "user",
+        input: false,
+      },
+      sellerStatus: {
+        type: "string",
+        required: false,
+        defaultValue: "none",
+        input: false,
+      },
+      phone: { type: "string", required: false, input: true },
+      address: { type: "string", required: false, input: true },
+      profileImage: { type: "string", required: false, input: true },
+      isBanned: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
+    },
+  },
+});

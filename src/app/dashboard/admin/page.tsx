@@ -1,0 +1,1 @@
+export default function AdminDashboard(){return <section className="container py-16"><h1 className="text-3xl font-bold">Admin dashboard</h1><p className="mt-3 text-gray-600">Moderation, users, transactions and platform analytics.</p></section>}
