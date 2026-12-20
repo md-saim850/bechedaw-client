@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -11,7 +12,12 @@ import {
   User,
   ChevronLeft,
   X,
+  LogOut,
+  Loader2,
 } from "lucide-react";
+import { toast } from "sonner";
+
+import { signOut } from "@/lib/auth-client";
 
 const navigation = [
   {
@@ -56,6 +62,29 @@ interface UserSidebarProps {
 
 export function UserSidebar({ open, onClose }: UserSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    if (loggingOut) return;
+
+    setLoggingOut(true);
+    try {
+      const { error } = await signOut();
+      if (error) {
+        toast.error(error.message || "Unable to log out. Please try again.");
+        return;
+      }
+
+      onClose();
+      router.push("/");
+      router.refresh();
+    } catch {
+      toast.error("Unable to log out. Please try again.");
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   const renderLinks = (items: typeof navigation) =>
     items.map((item) => {
@@ -124,14 +153,28 @@ export function UserSidebar({ open, onClose }: UserSidebarProps) {
           </div>
         </div>
 
-        <div className="border-t p-5">
+        <div className="space-y-2 border-t p-5">
           <Link
             href="/"
-            className="flex items-center gap-2 text-sm text-gray-500 hover:text-leaf"
+            className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-gray-500 transition hover:bg-green-50 hover:text-leaf"
           >
             <ChevronLeft size={18} />
             Back to Marketplace
           </Link>
+
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            disabled={loggingOut}
+            className="flex w-full items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loggingOut ? (
+              <Loader2 size={18} className="animate-spin" />
+            ) : (
+              <LogOut size={18} />
+            )}
+            {loggingOut ? "Logging out..." : "Logout"}
+          </button>
         </div>
       </aside>
     </>

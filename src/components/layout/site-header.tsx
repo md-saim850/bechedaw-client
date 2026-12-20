@@ -58,7 +58,7 @@ export function SiteHeader() {
               {user ? (
                 /* Logged-in User */
                 <Link
-                  href="/dashboard"
+                  href={`/dashboard/${user.role}`}
                   aria-label="My profile"
                   title={user.name || "My profile"}
                   className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-leaf/30 bg-leaf/10 transition-all hover:border-leaf hover:ring-4 hover:ring-leaf/10"

@@ -1,3 +1,5 @@
+"use client";
+
 import {
   ShoppingBag,
   Wallet,
@@ -9,17 +11,21 @@ import {
 import { DashboardStatCard } from "@/components/dashboard/user/DashboardStatCard";
 import { RecentOrders } from "@/components/dashboard/user/RecentOrders";
 import { OrderCard } from "@/components/dashboard/user/orders/OrderCard";
+import { authClient } from "@/lib/auth-client";
 
 import Link from "next/link";
 
 export default function UserDashboardPage() {
+  const { data: session } = authClient.useSession();
+  const firstName = session?.user?.name?.trim().split(/\s+/)[0] || "there";
+
   return (
     <div className="space-y-8">
       {/* Welcome Section */}
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">
-            Welcome back, Saim! 👋
+            Welcome back, {firstName}! 👋
           </h2>
 
           <p className="mt-1 text-sm text-gray-500">
