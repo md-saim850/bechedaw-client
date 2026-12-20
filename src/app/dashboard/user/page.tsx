@@ -8,6 +8,8 @@ import {
 
 import { DashboardStatCard } from "@/components/dashboard/user/DashboardStatCard";
 import { RecentOrders } from "@/components/dashboard/user/RecentOrders";
+import { OrderCard } from "@/components/dashboard/user/orders/OrderCard";
+
 import Link from "next/link";
 
 export default function UserDashboardPage() {
