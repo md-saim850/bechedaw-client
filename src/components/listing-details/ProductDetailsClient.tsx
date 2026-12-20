@@ -21,7 +21,7 @@ export default function ProductDetailsClient({
       setCheckoutLoading(true);
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/payments/create-checkout-session`,
+        `${process.env.NEXT_PUBLIC_API_URL}/payments/create-checkout-session`,
         {
           method: "POST",
           headers: {

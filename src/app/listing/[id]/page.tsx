@@ -12,7 +12,7 @@ interface PageProps {
 async function getListing(id: string): Promise<Listing | null> {
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/listings/${id}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/listings/${id}`,
       {
         cache: "no-store",
       }
@@ -42,17 +42,16 @@ export default async function ListingDetailsPage({
 
   const listing = await getListing(id);
 
-  console.log(listing);
-  // if (!listing) {
-  //   notFound();
-  // }
+  if (!listing) {
+    notFound();
+  }
 
-  // if (
-  //   listing.status !== "approved" &&
-  //   listing.status !== "active"
-  // ) {
-  //   notFound();
-  // }
+  if (
+    listing.status !== "approved" &&
+    listing.status !== "active"
+  ) {
+    notFound();
+  }
 
-  // return <ProductDetailsClient listing={listing} />;
+  return <ProductDetailsClient listing={listing} />;
 }
