@@ -1,6 +1,8 @@
 import { api, apiWithMeta } from "@/lib/api";
 import type {
+  CreateSellerListingPayload,
   DeleteSellerListingResult,
+  ListingCategoryOption,
   SellerListing,
   SellerListingDetail,
   SellerListingsMeta,
@@ -73,4 +75,17 @@ export function deleteSellerListing(
     `/seller/listings/${encodeURIComponent(listingId)}`,
     { method: "DELETE" },
   );
+}
+
+export function getListingCategories(): Promise<ListingCategoryOption[]> {
+  return api<ListingCategoryOption[]>("/seller/listings/categories");
+}
+
+export function createSellerListing(
+  payload: CreateSellerListingPayload,
+): Promise<SellerListingDetail> {
+  return api<SellerListingDetail>("/seller/listings", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }

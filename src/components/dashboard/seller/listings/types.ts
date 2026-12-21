@@ -75,3 +75,18 @@ export interface SellerListingsFilterValues {
   categoryId: string;
   sort: SellerListingsSort;
 }
+
+export interface ListingCategoryOption {
+  value: string;
+  label: string;
+}
+
+export interface CreateSellerListingPayload {
+  title: string;
+  description: string;
+  categoryId: string;
+  condition: "new" | "like-new" | "used" | "refurbished";
+  price: number;
+  location: string;
+  images: string[];
+}
