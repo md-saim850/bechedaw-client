@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getSellerSales } from "@/lib/seller-sales";
+import { SalesCard } from "./SalesCard";
 import { SalesFilters } from "./SalesFilters";
 import { SalesPagination } from "./SalesPagination";
 import { SalesTable } from "./SalesTable";
@@ -353,7 +354,19 @@ export function SellerSalesPage() {
               loading && "pointer-events-none opacity-60",
             )}
           >
-            <SalesTable orders={items} onUpdateStatus={openUpdateDialog} />
+            <div className="hidden md:block">
+              <SalesTable orders={items} onUpdateStatus={openUpdateDialog} />
+            </div>
+
+            <div className="grid gap-4 p-4 md:hidden">
+              {items.map((order) => (
+                <SalesCard
+                  key={order._id}
+                  order={order}
+                  onUpdateStatus={openUpdateDialog}
+                />
+              ))}
+            </div>
           </div>
 
           <SalesPagination

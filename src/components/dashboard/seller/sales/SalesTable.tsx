@@ -3,23 +3,19 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  CheckCircle2,
-  Eye,
-  Package,
-  Truck,
-} from "lucide-react";
+import { Eye, Package } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 import { PaymentStatusBadge } from "./PaymentStatusBadge";
+import { SalesStatusActionButton } from "./SalesStatusActionButton";
 import {
   formatBDT,
   formatSaleDate,
   getAllowedNextStatuses,
   getDisplayOrderId,
 } from "./sales-utils";
-import type { SellerSale, SellerSaleUpdatableStatus } from "./types";
+import type { SellerSale } from "./types";
 
 interface SalesTableProps {
   orders: SellerSale[];
@@ -29,30 +25,6 @@ interface SalesTableProps {
 interface SalesTableRowProps {
   order: SellerSale;
   onUpdateStatus: (order: SellerSale) => void;
-}
-
-function StatusActionButton({
-  status,
-  onClick,
-}: {
-  status: SellerSaleUpdatableStatus;
-  onClick: () => void;
-}) {
-  const Icon = status === "shipped" ? Truck : CheckCircle2;
-
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      onClick={onClick}
-      title={status === "shipped" ? "Mark order as shipped" : "Mark order as delivered"}
-      className="h-8 rounded-lg border-green-200 bg-mint px-2.5 text-xs font-semibold text-leaf hover:border-leaf hover:bg-green-100"
-    >
-      <Icon size={14} aria-hidden="true" />
-      {status === "shipped" ? "Mark Shipped" : "Mark Delivered"}
-    </Button>
-  );
 }
 
 function SalesTableRow({ order, onUpdateStatus }: SalesTableRowProps) {
@@ -154,7 +126,7 @@ function SalesTableRow({ order, onUpdateStatus }: SalesTableRowProps) {
           </Button>
 
           {nextStatuses.map((status) => (
-            <StatusActionButton
+            <SalesStatusActionButton
               key={status}
               status={status}
               onClick={() => onUpdateStatus(order)}

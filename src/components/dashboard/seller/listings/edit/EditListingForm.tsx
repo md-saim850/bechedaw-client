@@ -370,7 +370,9 @@ export function EditListingForm({ listing }: EditListingFormProps) {
 
       const updated = await updateSellerListing(listing._id, payload);
       const needsReview =
-        (listing.status === "approved" || listing.status === "active") &&
+        (listing.status === "approved" ||
+          listing.status === "active" ||
+          listing.status === "rejected") &&
         updated.status === "pending";
 
       toast.success(
@@ -397,6 +399,7 @@ export function EditListingForm({ listing }: EditListingFormProps) {
 
   const isApproved =
     listing.status === "approved" || listing.status === "active";
+  const isRejected = listing.status === "rejected";
   const previewStatusLabel = isApproved
     ? "Live Listing"
     : listing.status === "pending"
@@ -412,7 +415,9 @@ export function EditListingForm({ listing }: EditListingFormProps) {
     ? "This listing is locked because it is reserved, sold, or has confirmed or paid orders. Order-related information is protected."
     : isApproved
       ? "Changes to approved listing details are resubmitted for admin approval before they go live again."
-      : "Edits to this listing keep its current moderation status until an admin reviews it.";
+      : isRejected
+        ? "Saving changes to this rejected listing resubmits it for admin review as Pending."
+        : "Edits to this listing keep its current moderation status until an admin reviews it.";
 
   const previewImageUrl =
     existingImages[0]?.url ?? newImages[0]?.previewUrl ?? null;

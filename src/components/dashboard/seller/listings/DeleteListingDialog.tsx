@@ -24,6 +24,7 @@ export function DeleteListingDialog({
   onConfirm,
 }: DeleteListingDialogProps) {
   const [mounted, setMounted] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -31,6 +32,10 @@ export function DeleteListingDialog({
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [listing?._id]);
 
   useEffect(() => {
     if (!listing) return;
@@ -95,7 +100,7 @@ export function DeleteListingDialog({
 
         <div className="mt-5 flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50/70 p-3">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-mint text-leaf">
-            {listing.image ? (
+            {listing.image && !imageFailed ? (
               <Image
                 src={listing.image}
                 alt={listing.title}
@@ -103,6 +108,7 @@ export function DeleteListingDialog({
                 height={48}
                 sizes="48px"
                 className="h-12 w-12 object-cover"
+                onError={() => setImageFailed(true)}
               />
             ) : (
               <Package size={20} aria-hidden="true" />

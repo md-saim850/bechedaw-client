@@ -47,6 +47,7 @@ export function UpdateOrderStatusDialog({
     useState<SellerSaleUpdatableStatus | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState("");
+  const [imageFailed, setImageFailed] = useState(false);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -59,6 +60,7 @@ export function UpdateOrderStatusDialog({
     if (!order) return;
     setSelectedStatus(order.allowedNextStatuses[0] ?? null);
     setError("");
+    setImageFailed(false);
   }, [order]);
 
   useEffect(() => {
@@ -126,7 +128,7 @@ export function UpdateOrderStatusDialog({
     }
   };
 
-  const showImage = Boolean(order.productImage);
+  const showImage = Boolean(order.productImage) && !imageFailed;
 
   return createPortal(
     <div
@@ -189,6 +191,7 @@ export function UpdateOrderStatusDialog({
                 height={48}
                 sizes="48px"
                 className="h-12 w-12 object-cover"
+                onError={() => setImageFailed(true)}
               />
             ) : (
               <Package size={20} aria-hidden="true" />

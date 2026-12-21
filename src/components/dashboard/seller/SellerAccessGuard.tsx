@@ -69,8 +69,6 @@ export async function SellerAccessGuard({ children }: SellerAccessGuardProps) {
     );
   }
 
-  {console.log(role);}
-
   if (role !== "seller" || sellerStatus !== "approved") {
     redirect(role === "admin" ? "/dashboard/admin" : "/dashboard/user");
   }
