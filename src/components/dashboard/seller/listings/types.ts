@@ -35,6 +35,7 @@ export interface SellerListing {
 export interface SellerListingDetail extends SellerListing {
   description: string;
   rejectionReason: string | null;
+  isEditLocked: boolean;
 }
 
 export interface SellerListingsMeta {
@@ -90,3 +91,5 @@ export interface CreateSellerListingPayload {
   location: string;
   images: string[];
 }
+
+export type UpdateSellerListingPayload = Partial<CreateSellerListingPayload>;

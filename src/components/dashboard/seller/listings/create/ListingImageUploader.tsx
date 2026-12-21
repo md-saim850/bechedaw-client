@@ -21,6 +21,7 @@ import type { CreateListingImage } from "./types";
 interface ListingImageUploaderProps {
   images: CreateListingImage[];
   maxImages: number;
+  existingCount?: number;
   disabled?: boolean;
   error?: string;
   onAddFiles: (files: File[]) => void;
@@ -32,6 +33,7 @@ const MAX_SIZE_LABEL = `${Math.round(MAX_LISTING_IMAGE_SIZE / (1024 * 1024))}MB`
 export function ListingImageUploader({
   images,
   maxImages,
+  existingCount = 0,
   disabled = false,
   error,
   onAddFiles,
@@ -41,7 +43,8 @@ export function ListingImageUploader({
   const [selectionError, setSelectionError] = useState("");
   const [dragActive, setDragActive] = useState(false);
 
-  const atLimit = images.length >= maxImages;
+  const totalCount = existingCount + images.length;
+  const atLimit = totalCount >= maxImages;
   const isDisabled = disabled || atLimit;
 
   const processFiles = useCallback(
@@ -55,7 +58,7 @@ export function ListingImageUploader({
         return;
       }
 
-      const remaining = Math.max(0, maxImages - images.length);
+      const remaining = Math.max(0, maxImages - totalCount);
       const accepted: File[] = [];
       const nextErrors: string[] = [];
 
@@ -96,7 +99,7 @@ export function ListingImageUploader({
       setSelectionError(nextErrors.join(" "));
       if (accepted.length > 0) onAddFiles(accepted);
     },
-    [atLimit, disabled, images.length, maxImages, onAddFiles],
+    [atLimit, disabled, maxImages, onAddFiles, totalCount],
   );
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -177,7 +180,7 @@ export function ListingImageUploader({
             Choose Images
           </Button>
           <span className="rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-gray-600">
-            {images.length} / {maxImages} selected
+            {totalCount} / {maxImages} selected
           </span>
         </div>
 

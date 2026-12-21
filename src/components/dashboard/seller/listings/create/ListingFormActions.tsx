@@ -9,6 +9,9 @@ interface ListingFormActionsProps {
   isUploading: boolean;
   uploadProgress: number;
   onCancel: () => void;
+  hint?: string;
+  submitLabel?: string;
+  savingLabel?: string;
 }
 
 export function ListingFormActions({
@@ -16,14 +19,15 @@ export function ListingFormActions({
   isUploading,
   uploadProgress,
   onCancel,
+  hint = "New listings are submitted as Pending for admin review.",
+  submitLabel = "Save Listing",
+  savingLabel = "Saving listing...",
 }: ListingFormActionsProps) {
   const isBusy = isSubmitting || isUploading;
 
   return (
     <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-xs text-gray-500">
-        New listings are submitted as Pending for admin review.
-      </p>
+      <p className="text-xs text-gray-500">{hint}</p>
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row">
         <Button
@@ -50,8 +54,8 @@ export function ListingFormActions({
           {isUploading
             ? `Uploading images... ${uploadProgress}%`
             : isSubmitting
-              ? "Saving listing..."
-              : "Save Listing"}
+              ? savingLabel
+              : submitLabel}
         </Button>
       </div>
     </div>

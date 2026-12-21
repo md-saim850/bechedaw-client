@@ -10,6 +10,8 @@ interface ListingPreviewProps {
   location: string;
   categoryLabel: string;
   imagePreviewUrl: string | null;
+  statusLabel?: string;
+  reviewNote?: string;
 }
 
 export function ListingPreview({
@@ -20,6 +22,8 @@ export function ListingPreview({
   location,
   categoryLabel,
   imagePreviewUrl,
+  statusLabel = "Pending Review",
+  reviewNote = "New listings are saved with a Pending status and reviewed by an admin before they become visible in the marketplace.",
 }: ListingPreviewProps) {
   const priceNumber = Number(price);
   const displayPrice =
@@ -45,7 +49,7 @@ export function ListingPreview({
           </p>
         </div>
         <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
-          Pending Review
+          {statusLabel}
         </span>
       </div>
 
@@ -96,10 +100,7 @@ export function ListingPreview({
 
       <div className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
         <Tag size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <p>
-          New listings are saved with a Pending status and reviewed by an admin
-          before they become visible in the marketplace.
-        </p>
+        <p>{reviewNote}</p>
       </div>
     </aside>
   );

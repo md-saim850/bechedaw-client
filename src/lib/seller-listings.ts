@@ -7,6 +7,7 @@ import type {
   SellerListingDetail,
   SellerListingsMeta,
   SellerListingsQuery,
+  UpdateSellerListingPayload,
 } from "@/components/dashboard/seller/listings/types";
 
 const DEFAULT_LIMIT = 10;
@@ -88,4 +89,17 @@ export function createSellerListing(
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export function updateSellerListing(
+  listingId: string,
+  payload: UpdateSellerListingPayload,
+): Promise<SellerListingDetail> {
+  return api<SellerListingDetail>(
+    `/seller/listings/${encodeURIComponent(listingId)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    },
+  );
 }
