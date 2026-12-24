@@ -3,6 +3,7 @@ import {
   Circle,
   Clock,
   Package,
+  RotateCcw,
   ShoppingBag,
   Truck,
   XCircle,
@@ -19,6 +20,7 @@ const TIMELINE_ICONS: Record<string, React.ElementType> = {
   shipped: Truck,
   delivered: ShoppingBag,
   cancelled: XCircle,
+  refunded: RotateCcw,
 };
 
 interface OrderTimelineProps {
