@@ -20,6 +20,7 @@ import { OrdersSkeleton } from "./OrdersSkeleton";
 import { OrdersTable } from "./OrdersTable";
 import { RefundDialog } from "./RefundDialog";
 import {
+  formatBDT,
   formatOrderDateTime,
   getDisplayOrderId,
   hasActiveOrderFilters,
@@ -190,6 +191,10 @@ export function AdminOrdersPage() {
         if (result.refund.status === "processed") {
           toast.success(
             `Refund processed for ${getDisplayOrderId(result)} · ${formatOrderDateTime(result.refund.refundedAt)}`,
+          );
+        } else if (result.refund.status === "partial") {
+          toast.success(
+            `Partial refund of ${formatBDT(result.refund.amount ?? 0)} processed for ${getDisplayOrderId(result)}. Remaining refundable balance: ${formatBDT(result.refund.remainingAmount ?? 0)}.`,
           );
         } else if (
           result.refund.status === "processing" ||

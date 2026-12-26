@@ -26,13 +26,14 @@ export function OrderTimeline({
 }) {
   return (
     <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-      <h2 className="mb-6 font-bold text-gray-900">
-        Order Tracking
-      </h2>
+      <h2 className="mb-6 font-bold text-gray-900">Order Tracking</h2>
 
       <div className="relative space-y-7">
         {timeline.map((item, index) => {
           const Icon = icons[item.status] || Circle;
+          const title =
+            item.label ||
+            item.status.charAt(0).toUpperCase() + item.status.slice(1);
 
           return (
             <div key={`${item.status}-${index}`} className="relative flex gap-4">
@@ -60,8 +61,7 @@ export function OrderTimeline({
                     item.completed ? "text-gray-900" : "text-gray-400"
                   }`}
                 >
-                  {item.status.charAt(0).toUpperCase() +
-                    item.status.slice(1)}
+                  {title}
                 </h3>
 
                 <p className="mt-1 text-xs text-gray-500">

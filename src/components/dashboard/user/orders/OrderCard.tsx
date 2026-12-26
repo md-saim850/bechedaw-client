@@ -1,19 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Eye, CalendarDays, CreditCard } from "lucide-react";
+import { Eye, CalendarDays, CreditCard, Package } from "lucide-react";
 
 import { Order } from "./types";
 import { OrderStatusBadge } from "./OrderStatusBadge";
+import {
+  formatBuyerOrderAmount,
+  getBuyerOrderNumber,
+} from "./order-utils";
 
 export function OrderCard({ order }: { order: Order }) {
+  const showImage = Boolean(order.listing.image);
+
   return (
     <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
       {/* Order Header */}
       <div className="flex items-center justify-between gap-3 border-b border-gray-100 pb-3">
-        <div>
+        <div className="min-w-0">
           <p className="text-xs text-gray-400">Order ID</p>
-          <h3 className="mt-1 font-bold text-gray-800">
-            #{order.orderNumber}
+          <h3
+            title={order._id}
+            className="mt-1 truncate font-mono font-bold text-gray-800"
+          >
+            {getBuyerOrderNumber(order)}
           </h3>
         </div>
 
@@ -22,13 +31,19 @@ export function OrderCard({ order }: { order: Order }) {
 
       {/* Product */}
       <div className="flex gap-3 py-4">
-        <Image
-          src={order.listing.image}
-          alt={order.listing.title}
-          width={80}
-          height={80}
-          className="h-20 w-20 rounded-xl border object-cover"
-        />
+        {showImage ? (
+          <Image
+            src={order.listing.image as string}
+            alt={order.listing.title}
+            width={80}
+            height={80}
+            className="h-20 w-20 shrink-0 rounded-xl border object-cover"
+          />
+        ) : (
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border bg-mint text-leaf">
+            <Package size={26} aria-hidden="true" />
+          </div>
+        )}
 
         <div className="min-w-0 flex-1">
           <h4 className="line-clamp-2 text-sm font-semibold text-gray-800">
@@ -40,7 +55,7 @@ export function OrderCard({ order }: { order: Order }) {
           </p>
 
           <p className="mt-2 font-bold text-leaf">
-            ৳{order.totalAmount.toLocaleString("en-BD")}
+            {formatBuyerOrderAmount(order.totalAmount)}
           </p>
         </div>
       </div>

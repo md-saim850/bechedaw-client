@@ -383,7 +383,8 @@ export function OrderDetails({
                   aria-label="Refund management"
                   className={cn(
                     "rounded-2xl border p-4 sm:p-5",
-                    refund.status === "processed"
+                    refund.status === "processed" ||
+                    refund.status === "partial"
                       ? "border-green-100 bg-green-50/60"
                       : refund.status === "failed" ||
                           refund.status === "rejected"
@@ -401,7 +402,8 @@ export function OrderDetails({
                       <span
                         className={cn(
                           "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                          refund.status === "processed"
+                          refund.status === "processed" ||
+                          refund.status === "partial"
                             ? "bg-green-100 text-leaf"
                             : refund.status === "failed" ||
                                 refund.status === "rejected"
@@ -414,7 +416,8 @@ export function OrderDetails({
                                   : "bg-gray-100 text-gray-500",
                         )}
                       >
-                        {refund.status === "processed" ? (
+                        {refund.status === "processed" ||
+                        refund.status === "partial" ? (
                           <ShieldCheck size={19} />
                         ) : refund.status === "failed" ||
                           refund.status === "rejected" ? (
@@ -427,7 +430,9 @@ export function OrderDetails({
                         <h3 className="text-sm font-bold text-gray-900">
                           {refund.status === "processed"
                             ? "Refund Processed"
-                            : refund.status === "processing"
+                            : refund.status === "partial"
+                              ? "Partial Refund Processed"
+                              : refund.status === "processing"
                               ? "Refund Processing"
                               : refund.status === "requested"
                                 ? "Refund Requested"
@@ -440,7 +445,9 @@ export function OrderDetails({
                         <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-gray-500">
                           {refund.status === "processed"
                             ? "This order has been refunded in Stripe and its payment status is marked refunded."
-                            : refund.status === "processing"
+                            : refund.status === "partial"
+                              ? `${formatBDT(refund.amount ?? 0)} of ${formatBDT(detail.amount)} has been refunded in Stripe. ${formatBDT(refund.remainingAmount ?? 0)} remains refundable.`
+                              : refund.status === "processing"
                               ? "Stripe is processing this refund. The order will be marked refunded once Stripe confirms the refund succeeded."
                               : refund.status === "requested"
                                 ? "A refund request is attached to this order. Review eligibility before processing it through Stripe."
@@ -449,7 +456,7 @@ export function OrderDetails({
                                   ? (refund.failureReason ||
                                     "The previous refund attempt did not complete. You can review the order and retry the Stripe refund.")
                                   : refund.eligible
-                                    ? `This paid order is eligible for a full Stripe refund of ${formatBDT(refund.amount ?? detail.amount)}. Fulfillment status will not be changed.`
+                                    ? `This paid order is eligible for a Stripe refund of up to ${formatBDT(refund.remainingAmount ?? refund.amount ?? detail.amount)}. Fulfillment status will not be changed.`
                                     : (refund.ineligibleReason ??
                                       "This order is not eligible for a refund.")}
                         </p>
@@ -467,7 +474,9 @@ export function OrderDetails({
                         {refund.status === "failed" ||
                         refund.status === "rejected"
                           ? "Retry Refund"
-                          : "Process Refund"}
+                          : refund.status === "partial"
+                            ? "Refund Remaining"
+                            : "Process Refund"}
                       </Button>
                     ) : null}
                   </div>
@@ -482,6 +491,12 @@ export function OrderDetails({
                           ? formatBDT(refund.amount)
                           : "Not applicable"}
                       </DetailRow>
+                      {refund.remainingAmount !== undefined &&
+                      refund.remainingAmount !== null ? (
+                        <DetailRow label="Remaining Refundable">
+                          {formatBDT(refund.remainingAmount)}
+                        </DetailRow>
+                      ) : null}
                       {refund.requestedAt ? (
                         <DetailRow label="Requested At">
                           {formatOrderDateTime(refund.requestedAt)}
@@ -520,6 +535,48 @@ export function OrderDetails({
                         </div>
                       ) : null}
                     </dl>
+                  ) : null}
+
+                  {detail.refundHistory && detail.refundHistory.length > 0 ? (
+                    <div className="mt-4 border-t border-black/5 pt-4">
+                      <h4 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        Refund History
+                      </h4>
+                      <div className="mt-2 space-y-2">
+                        {detail.refundHistory.map((entry) => (
+                          <div
+                            key={entry.id}
+                            className="rounded-xl border border-black/5 bg-white/80 p-3 text-xs"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-semibold capitalize text-gray-800">
+                                {entry.status}
+                              </span>
+                              <span className="font-semibold text-gray-900">
+                                {formatBDT(entry.amount)}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-gray-500">
+                              Attempt #{entry.attempt} ·{" "}
+                              {formatOrderDateTime(entry.createdAt)}
+                            </p>
+                            {entry.stripeRefundId ? (
+                              <p className="mt-1 break-all font-mono text-[11px] text-gray-500">
+                                {entry.stripeRefundId}
+                              </p>
+                            ) : null}
+                            <p className="mt-1 break-words text-gray-600">
+                              Reason: {entry.reason}
+                            </p>
+                            {entry.failureReason ? (
+                              <p className="mt-1 break-words text-red-600">
+                                Failure: {entry.failureReason}
+                              </p>
+                            ) : null}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   ) : null}
                 </section>
               ) : null}

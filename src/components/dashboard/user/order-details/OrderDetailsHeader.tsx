@@ -2,12 +2,9 @@ import Link from "next/link";
 import { ArrowLeft, Package } from "lucide-react";
 import { OrderDetails } from "./types";
 import { OrderStatusBadge } from "../orders/OrderStatusBadge";
+import { getBuyerOrderNumber } from "../orders/order-utils";
 
-export function OrderDetailsHeader({
-  order,
-}: {
-  order: OrderDetails;
-}) {
+export function OrderDetailsHeader({ order }: { order: OrderDetails }) {
   return (
     <div className="space-y-4">
       <Link
@@ -27,13 +24,12 @@ export function OrderDetailsHeader({
             </h1>
           </div>
 
-          <p className="mt-2 text-sm text-gray-500">
-            Order ID: #{order.orderNumber}
+          <p className="mt-2 font-mono text-sm text-gray-500">
+            Order ID: {getBuyerOrderNumber(order)}
           </p>
 
           <p className="mt-1 text-xs text-gray-400">
-            Placed on{" "}
-            {new Date(order.createdAt).toLocaleDateString()}
+            Placed on {new Date(order.createdAt).toLocaleDateString()}
           </p>
         </div>
 

@@ -18,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PaymentStatusBadge } from "@/components/dashboard/seller/sales/PaymentStatusBadge";
@@ -48,22 +49,54 @@ export function RefundDialog({
   onConfirm,
 }: RefundDialogProps) {
   const [reason, setReason] = useState("");
+  const [amount, setAmount] = useState("");
+
+  const maxRefundAmount = order
+    ? (order.refund.remainingAmount ??
+      Math.max(
+        0,
+        Math.round(
+          (order.amount - (order.refund.amount ?? 0)) * 100,
+        ) / 100,
+      ))
+    : 0;
 
   useEffect(() => {
     setReason("");
+    setAmount(
+      maxRefundAmount > 0
+        ? String(Math.round(maxRefundAmount * 100) / 100)
+        : "",
+    );
+    // Reset the form whenever a different order is opened.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order?._id]);
 
   const trimmedReason = reason.trim();
+  const parsedAmount = Number(amount);
+  const amountValid =
+    amount.trim() !== "" &&
+    Number.isFinite(parsedAmount) &&
+    parsedAmount > 0 &&
+    parsedAmount <= maxRefundAmount + 0.000001 &&
+    Math.abs(parsedAmount * 100 - Math.round(parsedAmount * 100)) < 0.000001;
   const refundEligible = Boolean(order?.refund.eligible);
   const canConfirm =
     Boolean(order) &&
     refundEligible &&
     trimmedReason.length >= 3 &&
+    amountValid &&
     !isSubmitting;
 
   const handleConfirm = () => {
     if (!order || !canConfirm) return;
-    void onConfirm({ reason: trimmedReason });
+    const input: AdminOrderRefundInput = { reason: trimmedReason };
+    // Let the server derive the full remaining amount; only send an explicit
+    // amount when the admin requested a partial refund.
+    if (Math.abs(parsedAmount - maxRefundAmount) >= 0.005) {
+      input.amount = Math.round(parsedAmount * 100) / 100;
+    }
+    void onConfirm(input);
   };
 
   return (
@@ -92,8 +125,8 @@ export function RefundDialog({
                 <div>
                   <DialogTitle>Refund via Stripe</DialogTitle>
                   <DialogDescription className="mt-1">
-                    Review eligibility and send a full refund to Stripe for the
-                    original payment.
+                    Review eligibility and send a full or partial refund to
+                    Stripe for the original payment.
                   </DialogDescription>
                 </div>
               </div>
@@ -120,9 +153,9 @@ export function RefundDialog({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-gray-500">Refund Amount</dt>
+                  <dt className="text-gray-500">Remaining Refundable</dt>
                   <dd className="mt-0.5 font-semibold text-gray-900">
-                    {formatBDT(order.refund.amount ?? order.amount)}
+                    {formatBDT(maxRefundAmount)}
                   </dd>
                 </div>
               </dl>
@@ -162,6 +195,22 @@ export function RefundDialog({
                       {order.refund.stripeRefundId}
                     </p>
                   ) : null}
+                </div>
+              </div>
+            ) : order.refund.status === "partial" ? (
+              <div className="flex items-start gap-2 rounded-xl border border-green-100 bg-green-50 p-3 text-sm text-leaf">
+                <ShieldCheck size={16} className="mt-0.5 shrink-0" />
+                <div>
+                  <p className="font-semibold">Partially refunded</p>
+                  <p className="mt-0.5 text-xs leading-relaxed">
+                    {formatBDT(order.refund.amount ?? 0)} of{" "}
+                    {formatBDT(order.amount)} has been refunded
+                    {order.refund.refundedAt
+                      ? ` as of ${formatOrderDateTime(order.refund.refundedAt)}`
+                      : ""}
+                    .{" "}
+                    {formatBDT(maxRefundAmount)} remains refundable.
+                  </p>
                 </div>
               </div>
             ) : order.refund.status === "processing" ? (
@@ -211,15 +260,53 @@ export function RefundDialog({
               <div className="flex items-start gap-2 rounded-xl border border-green-100 bg-green-50 p-3 text-sm text-leaf">
                 <ShieldCheck size={16} className="mt-0.5 shrink-0" />
                 <p className="leading-relaxed">
-                  This paid order is eligible for a full Stripe refund of{" "}
+                  This paid order is eligible for a Stripe refund of up to{" "}
                   <span className="font-semibold">
-                    {formatBDT(order.amount)}
+                    {formatBDT(maxRefundAmount)}
                   </span>
                   . Refund status will be confirmed by Stripe and its webhook.
                   Order fulfillment status will not be changed.
                 </p>
               </div>
             )}
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <Label
+                  htmlFor="admin-order-refund-amount"
+                  className="text-sm font-semibold text-gray-800"
+                >
+                  Refund amount
+                </Label>
+                <span className="text-[11px] text-gray-400">
+                  Max {formatBDT(maxRefundAmount)}
+                </span>
+              </div>
+              <Input
+                id="admin-order-refund-amount"
+                type="number"
+                inputMode="decimal"
+                min="0.01"
+                max={maxRefundAmount}
+                step="0.01"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+                disabled={isSubmitting || !refundEligible}
+                aria-invalid={!amountValid && amount.trim() !== ""}
+                className="rounded-xl border-gray-200 text-sm focus-visible:ring-leaf"
+              />
+              <p className="text-xs text-gray-500">
+                Defaults to the full remaining balance. Enter a smaller amount
+                for a partial refund. The server validates the final amount
+                against the original payment and Stripe before refunding.
+              </p>
+              {!amountValid && amount.trim() !== "" ? (
+                <p className="text-xs font-medium text-red-600">
+                  Enter an amount between 0.01 and{" "}
+                  {formatBDT(maxRefundAmount)} with at most two decimals.
+                </p>
+              ) : null}
+            </div>
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
@@ -287,7 +374,10 @@ export function RefundDialog({
                     {order?.refund.status === "failed" ||
                     order?.refund.status === "rejected"
                       ? "Retry Refund"
-                      : "Process Refund"}
+                      : amountValid &&
+                          Math.abs(parsedAmount - maxRefundAmount) >= 0.005
+                        ? "Process Partial Refund"
+                        : "Process Refund"}
                   </>
                 )}
               </Button>

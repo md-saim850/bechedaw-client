@@ -7,19 +7,22 @@ export type OrderStatus =
   | "cancelled";
 
 export type PaymentStatus =
+  | "unpaid"
   | "pending"
   | "paid"
   | "failed"
   | "refunded";
 
+export interface OrderListingSummary {
+  _id: string | null;
+  title: string;
+  image: string | null;
+}
+
 export interface Order {
   _id: string;
-  orderNumber: string;
-  listing: {
-    _id: string;
-    title: string;
-    image: string;
-  };
+  orderNumber: string | null;
+  listing: OrderListingSummary;
   quantity: number;
   totalAmount: number;
   paymentStatus: PaymentStatus;

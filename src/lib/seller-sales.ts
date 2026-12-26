@@ -64,15 +64,27 @@ export function getSellerSale(orderId: string): Promise<SellerSaleDetail> {
   );
 }
 
+export interface UpdateSellerSaleStatusInput {
+  status: "shipped";
+  carrier?: string;
+  trackingNumber?: string;
+}
+
 export function updateSellerSaleStatus(
   orderId: string,
-  status: "shipped" | "delivered",
+  input: UpdateSellerSaleStatusInput,
 ): Promise<SellerSaleDetail> {
+  const body: UpdateSellerSaleStatusInput = { status: input.status };
+  const carrier = input.carrier?.trim();
+  const trackingNumber = input.trackingNumber?.trim();
+  if (carrier) body.carrier = carrier;
+  if (trackingNumber) body.trackingNumber = trackingNumber;
+
   return api<SellerSaleDetail>(
     `/seller/sales/${encodeURIComponent(orderId)}/status`,
     {
       method: "PATCH",
-      body: JSON.stringify({ status }),
+      body: JSON.stringify(body),
     },
   );
 }

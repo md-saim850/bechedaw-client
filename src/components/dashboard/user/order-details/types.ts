@@ -1,30 +1,26 @@
-export type OrderStatus =
-  | "pending"
-  | "confirmed"
-  | "processing"
-  | "shipped"
-  | "delivered"
-  | "cancelled";
-
-export type PaymentStatus =
-  | "pending"
-  | "paid"
-  | "failed"
-  | "refunded";
+import type {
+  OrderStatus,
+  PaymentStatus,
+} from "@/components/dashboard/user/orders/types";
 
 export interface OrderDetails {
   _id: string;
-  orderNumber: string;
+  orderNumber: string | null;
   quantity: number;
   totalAmount: number;
   paymentStatus: PaymentStatus;
   orderStatus: OrderStatus;
   createdAt: string;
+  updatedAt: string;
+  shippedAt: string | null;
+  deliveredAt: string | null;
+  carrier: string | null;
+  trackingNumber: string | null;
 
   listing: {
-    _id: string;
+    _id: string | null;
     title: string;
-    image: string;
+    image: string | null;
     price: number;
     condition: string;
   };
@@ -33,21 +29,25 @@ export interface OrderDetails {
     name: string;
     email: string;
     phone: string;
-    image: string;
+    image: string | null;
     location: string;
   };
 
-  shippingAddress: {
-    name: string;
-    phone: string;
-    address: string;
-    city: string;
+  shippingAddress: string;
+
+  payment: {
+    status: PaymentStatus;
+    method: string | null;
+    transactionId: string | null;
+    amount: number;
+    paidAt: string | null;
   };
 
   timeline: {
     status: string;
+    label?: string;
     description: string;
-    date: string;
+    date: string | null;
     completed: boolean;
   }[];
 }

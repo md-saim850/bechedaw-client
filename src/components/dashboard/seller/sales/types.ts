@@ -19,7 +19,7 @@ export type SellerPaymentStatusFilter = "all" | SellerPaymentStatus;
 
 export type SellerSalesSort = "newest" | "oldest";
 
-export type SellerSaleUpdatableStatus = "shipped" | "delivered";
+export type SellerSaleUpdatableStatus = "shipped";
 
 export interface SellerSale {
   _id: string;
@@ -74,6 +74,10 @@ export interface SellerSalePaymentInfo {
 
 export interface SellerSaleDetail extends SellerSale {
   updatedAt: string;
+  shippedAt: string | null;
+  deliveredAt: string | null;
+  carrier: string | null;
+  trackingNumber: string | null;
   buyer: SellerSaleBuyer;
   product: SellerSaleProductSnapshot;
   shippingAddress: string;

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   ShoppingBag,
+  CreditCard,
   Heart,
   Star,
   Store,
@@ -29,6 +30,11 @@ const navigation = [
     title: "My Orders",
     href: "/dashboard/user/orders",
     icon: ShoppingBag,
+  },
+  {
+    title: "Payment History",
+    href: "/dashboard/user/payments",
+    icon: CreditCard,
   },
   {
     title: "Wishlist",

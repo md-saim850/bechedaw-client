@@ -108,20 +108,19 @@ export function getAllowedNextStatuses(
   if (order.paymentStatus.trim().toLowerCase() !== "paid") return [];
   const status = order.orderStatus.trim().toLowerCase();
   if (status === "confirmed" || status === "processing") return ["shipped"];
-  if (status === "shipped") return ["delivered"];
   return [];
 }
 
 export function getStatusActionLabel(
-  status: SellerSaleUpdatableStatus,
+  _status: SellerSaleUpdatableStatus,
 ): string {
-  return status === "shipped" ? "Mark as Shipped" : "Mark as Delivered";
+  return "Mark as Shipped";
 }
 
 export function getStatusActionShortLabel(
-  status: SellerSaleUpdatableStatus,
+  _status: SellerSaleUpdatableStatus,
 ): string {
-  return status === "shipped" ? "Ship" : "Delivered";
+  return "Ship";
 }
 
 export const ORDER_STATUS_SEQUENCE: SellerOrderStatus[] = [

@@ -17,6 +17,7 @@ export type AdminRefundStatus =
   | "none"
   | "requested"
   | "processing"
+  | "partial"
   | "processed"
   | "failed"
   | "rejected";
@@ -40,12 +41,34 @@ export interface AdminOrderRefundInfo {
   requestedAt: string | null;
   reason: string | null;
   amount: number | null;
+  remainingAmount?: number | null;
   refundedAt: string | null;
   refundedBy: string | null;
   stripeRefundId?: string | null;
   failureReason?: string | null;
   eligible: boolean;
   ineligibleReason: string | null;
+}
+
+export interface AdminOrderRefundHistoryItem {
+  id: string;
+  orderId: string;
+  paymentId: string | null;
+  paymentIntentId: string;
+  transactionId: string | null;
+  stripeRefundId: string | null;
+  amount: number;
+  amountCents: number;
+  currency: string;
+  status: "pending" | "succeeded" | "failed" | "canceled";
+  stripeStatus: string | null;
+  reason: string;
+  initiatedBy: string;
+  attempt: number;
+  failureReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+  processedAt: string | null;
 }
 
 export interface AdminOrder {
@@ -104,6 +127,7 @@ export interface AdminOrderDetail extends AdminOrder {
   shippingAddress: string;
   payment: AdminOrderPaymentInfo;
   timeline: AdminOrderTimelineItem[];
+  refundHistory?: AdminOrderRefundHistoryItem[];
 }
 
 export interface AdminOrdersQuery {
@@ -127,4 +151,6 @@ export interface AdminOrdersFilterValues {
 
 export interface AdminOrderRefundInput {
   reason: string;
+  /** Optional partial refund amount. Always re-validated server-side. */
+  amount?: number;
 }

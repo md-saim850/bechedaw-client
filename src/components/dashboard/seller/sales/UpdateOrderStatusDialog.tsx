@@ -6,7 +6,6 @@ import Image from "next/image";
 import {
   AlertTriangle,
   ArrowRight,
-  CheckCircle2,
   Loader2,
   Package,
   ShieldCheck,
@@ -20,16 +19,8 @@ import { cn } from "@/lib/utils";
 import { updateSellerSaleStatus } from "@/lib/seller-sales";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 import { PaymentStatusBadge } from "./PaymentStatusBadge";
-import {
-  formatBDT,
-  formatSaleStatusLabel,
-  getDisplayOrderId,
-} from "./sales-utils";
-import type {
-  SellerSale,
-  SellerSaleDetail,
-  SellerSaleUpdatableStatus,
-} from "./types";
+import { formatBDT, getDisplayOrderId } from "./sales-utils";
+import type { SellerSale, SellerSaleDetail } from "./types";
 
 interface UpdateOrderStatusDialogProps {
   order: SellerSale | SellerSaleDetail | null;
@@ -43,8 +34,8 @@ export function UpdateOrderStatusDialog({
   onUpdated,
 }: UpdateOrderStatusDialogProps) {
   const [mounted, setMounted] = useState(false);
-  const [selectedStatus, setSelectedStatus] =
-    useState<SellerSaleUpdatableStatus | null>(null);
+  const [carrier, setCarrier] = useState("");
+  const [trackingNumber, setTrackingNumber] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
@@ -58,7 +49,8 @@ export function UpdateOrderStatusDialog({
 
   useEffect(() => {
     if (!order) return;
-    setSelectedStatus(order.allowedNextStatuses[0] ?? null);
+    setCarrier("");
+    setTrackingNumber("");
     setError("");
     setImageFailed(false);
   }, [order]);
@@ -92,29 +84,30 @@ export function UpdateOrderStatusDialog({
     return null;
   }
 
-  const availableStatuses = order.allowedNextStatuses;
-  const targetStatus =
-    selectedStatus && availableStatuses.includes(selectedStatus)
-      ? selectedStatus
-      : availableStatuses[0];
-  const isDelivery = targetStatus === "delivered";
-
   const handleConfirm = async () => {
-    if (!targetStatus || isUpdating) return;
+    if (isUpdating) return;
+
+    const trimmedCarrier = carrier.trim();
+    const trimmedTrackingNumber = trackingNumber.trim();
+    if (trimmedCarrier.length > 80) {
+      setError("Carrier must be 80 characters or fewer.");
+      return;
+    }
+    if (trimmedTrackingNumber.length > 120) {
+      setError("Tracking number must be 120 characters or fewer.");
+      return;
+    }
 
     setIsUpdating(true);
     setError("");
 
     try {
-      const updated = await updateSellerSaleStatus(
-        order._id,
-        targetStatus,
-      );
-      toast.success(
-        targetStatus === "shipped"
-          ? "Order marked as shipped."
-          : "Order marked as delivered.",
-      );
+      const updated = await updateSellerSaleStatus(order._id, {
+        status: "shipped",
+        carrier: trimmedCarrier || undefined,
+        trackingNumber: trimmedTrackingNumber || undefined,
+      });
+      toast.success("Order marked as shipped.");
       onUpdated(updated);
     } catch (updateError) {
       const message =
@@ -146,26 +139,15 @@ export function UpdateOrderStatusDialog({
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span
-              className={cn(
-                "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
-                isDelivery
-                  ? "bg-green-50 text-green-700"
-                  : "bg-indigo-50 text-indigo-700",
-              )}
-            >
-              {isDelivery ? (
-                <CheckCircle2 size={22} aria-hidden="true" />
-              ) : (
-                <Truck size={22} aria-hidden="true" />
-              )}
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
+              <Truck size={22} aria-hidden="true" />
             </span>
             <div>
               <h2 id={titleId} className="text-lg font-bold text-gray-900">
-                {isDelivery ? "Mark order as delivered?" : "Mark order as shipped?"}
+                Mark order as shipped?
               </h2>
               <p id={descriptionId} className="mt-0.5 text-xs text-gray-500">
-                Confirm the next fulfillment step for this order.
+                Add tracking details if available, then confirm shipment.
               </p>
             </div>
           </div>
@@ -174,7 +156,7 @@ export function UpdateOrderStatusDialog({
             type="button"
             onClick={onClose}
             disabled={isUpdating}
-            aria-label="Close update order status dialog"
+            aria-label="Close mark as shipped dialog"
             className="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 disabled:opacity-50"
           >
             <X size={18} />
@@ -223,49 +205,52 @@ export function UpdateOrderStatusDialog({
           <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-gray-100 p-3">
             <OrderStatusBadge status={order.orderStatus} />
             <ArrowRight size={15} className="text-gray-400" aria-hidden="true" />
-            <OrderStatusBadge status={targetStatus} />
+            <OrderStatusBadge status="shipped" />
             <span className="ml-auto text-xs text-gray-500">
-              {formatSaleStatusLabel(order.orderStatus)} →{" "}
-              {formatSaleStatusLabel(targetStatus)}
+              Buyer confirms delivery after receiving the order.
             </span>
           </div>
         </div>
 
-        {availableStatuses.length > 1 ? (
-          <div className="mt-4 space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-              Choose New Status
-            </p>
-            {availableStatuses.map((status) => (
-              <label
-                key={status}
-                className={cn(
-                  "flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm font-semibold transition",
-                  targetStatus === status
-                    ? "border-leaf bg-green-50/60 text-leaf"
-                    : "border-gray-200 text-gray-600 hover:border-leaf/50",
-                )}
-              >
-                <input
-                  type="radio"
-                  name="seller-sale-next-status"
-                  value={status}
-                  checked={targetStatus === status}
-                  onChange={() => setSelectedStatus(status)}
-                  disabled={isUpdating}
-                  className="h-4 w-4 accent-[#2f7d4f]"
-                />
-                Mark as {formatSaleStatusLabel(status)}
-              </label>
-            ))}
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="seller-sale-carrier"
+              className="text-xs font-semibold uppercase tracking-wide text-gray-500"
+            >
+              Carrier (optional)
+            </label>
+            <input
+              id="seller-sale-carrier"
+              type="text"
+              value={carrier}
+              onChange={(event) => setCarrier(event.target.value)}
+              maxLength={80}
+              disabled={isUpdating}
+              placeholder="e.g. Pathao, Sundarban"
+              className="mt-1.5 h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition focus:border-leaf disabled:bg-gray-50 disabled:text-gray-400"
+            />
           </div>
-        ) : (
-          <p className="mt-4 rounded-xl border border-gray-100 bg-gray-50/70 p-3 text-xs leading-relaxed text-gray-600">
-            {isDelivery
-              ? "This order has already been marked as shipped. Marking it as delivered completes the order."
-              : "This order is paid and ready for fulfillment. Marking it as shipped moves it to the next step in delivery."}
-          </p>
-        )}
+
+          <div>
+            <label
+              htmlFor="seller-sale-tracking"
+              className="text-xs font-semibold uppercase tracking-wide text-gray-500"
+            >
+              Tracking number (optional)
+            </label>
+            <input
+              id="seller-sale-tracking"
+              type="text"
+              value={trackingNumber}
+              onChange={(event) => setTrackingNumber(event.target.value)}
+              maxLength={120}
+              disabled={isUpdating}
+              placeholder="Enter tracking number"
+              className="mt-1.5 h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-800 outline-none transition focus:border-leaf disabled:bg-gray-50 disabled:text-gray-400"
+            />
+          </div>
+        </div>
 
         {error ? (
           <div
@@ -288,8 +273,8 @@ export function UpdateOrderStatusDialog({
             aria-hidden="true"
           />
           <p className="leading-relaxed">
-            Only the order status changes here. Payment status and payment
-            records are managed by Stripe and cannot be modified by sellers.
+            Only the order status and shipment details change here. Payment
+            status is managed by Stripe and cannot be modified by sellers.
           </p>
         </div>
 
@@ -315,11 +300,6 @@ export function UpdateOrderStatusDialog({
               <>
                 <Loader2 size={16} className="animate-spin" />
                 Updating...
-              </>
-            ) : isDelivery ? (
-              <>
-                <CheckCircle2 size={16} />
-                Mark as Delivered
               </>
             ) : (
               <>

@@ -1,8 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Eye } from "lucide-react";
+import { Eye, Package } from "lucide-react";
 import { Order } from "./types";
 import { OrderStatusBadge } from "./OrderStatusBadge";
+import {
+  formatBuyerOrderAmount,
+  getBuyerOrderNumber,
+} from "./order-utils";
 
 export function OrdersTable({ orders }: { orders: Order[] }) {
   return (
@@ -26,8 +30,11 @@ export function OrdersTable({ orders }: { orders: Order[] }) {
               className="border-b last:border-0 hover:bg-gray-50/70"
             >
               <td className="px-5 py-4">
-                <p className="font-semibold text-gray-800">
-                  #{order.orderNumber}
+                <p
+                  title={order._id}
+                  className="font-mono font-semibold text-gray-800"
+                >
+                  {getBuyerOrderNumber(order)}
                 </p>
                 <p className="mt-1 text-xs text-gray-400">
                   {new Date(order.createdAt).toLocaleDateString()}
@@ -36,13 +43,19 @@ export function OrdersTable({ orders }: { orders: Order[] }) {
 
               <td className="px-5 py-4">
                 <div className="flex items-center gap-3">
-                  <Image
-                    src={order.listing.image}
-                    alt={order.listing.title}
-                    width={52}
-                    height={52}
-                    className="h-12 w-12 rounded-xl object-cover"
-                  />
+                  {order.listing.image ? (
+                    <Image
+                      src={order.listing.image}
+                      alt={order.listing.title}
+                      width={52}
+                      height={52}
+                      className="h-12 w-12 shrink-0 rounded-xl object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-mint text-leaf">
+                      <Package size={20} aria-hidden="true" />
+                    </div>
+                  )}
 
                   <div>
                     <p className="max-w-48 truncate text-sm font-semibold text-gray-800">
@@ -56,7 +69,7 @@ export function OrdersTable({ orders }: { orders: Order[] }) {
               </td>
 
               <td className="px-5 py-4 font-semibold text-gray-800">
-                ৳{order.totalAmount.toLocaleString("en-BD")}
+                {formatBuyerOrderAmount(order.totalAmount)}
               </td>
 
               <td className="px-5 py-4">

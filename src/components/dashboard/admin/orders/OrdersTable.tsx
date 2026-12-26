@@ -51,6 +51,9 @@ function getRefundActionTitle(order: AdminOrder): string {
   if (order.refund.status === "failed" && order.refund.eligible) {
     return "Retry Stripe refund for this order";
   }
+  if (order.refund.status === "partial" && order.refund.eligible) {
+    return "Process another Stripe refund for the remaining balance";
+  }
   if (order.refund.eligible) return "Process refund via Stripe for this order";
   return order.refund.ineligibleReason ?? "Order is not eligible for a refund";
 }
@@ -158,7 +161,11 @@ export function OrdersTable({
                 <td className="px-4 py-4">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <PaymentStatusBadge status={order.paymentStatus} />
-                    {order.refund.status === "requested" ? (
+                    {order.refund.status === "partial" ? (
+                      <span className="inline-flex items-center rounded-full bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-leaf ring-1 ring-inset ring-green-200">
+                        Partially refunded
+                      </span>
+                    ) : order.refund.status === "requested" ? (
                       <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">
                         Refund requested
                       </span>

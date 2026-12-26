@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   ArrowLeft,
   CalendarDays,
-  CheckCircle2,
   Clock,
   CreditCard,
   Mail,
@@ -72,6 +71,9 @@ function getNoActionMessage(order: SellerSaleDetail): string {
   if (status === "delivered") {
     return "This order has been delivered. No further order status updates are available.";
   }
+  if (status === "shipped") {
+    return "This order has been marked as shipped. The buyer will confirm delivery once they receive the order.";
+  }
   if (paymentStatus !== "paid") {
     return "This order is awaiting payment confirmation. Only paid orders can be marked as shipped.";
   }
@@ -136,11 +138,7 @@ export function SalesOrderDetails({
                 onClick={() => onUpdateStatus(order)}
                 className="rounded-xl bg-leaf text-white hover:bg-leaf/90"
               >
-                {nextStatus === "shipped" ? (
-                  <Truck size={16} aria-hidden="true" />
-                ) : (
-                  <CheckCircle2 size={16} aria-hidden="true" />
-                )}
+                <Truck size={16} aria-hidden="true" />
                 {getStatusActionLabel(nextStatus)}
               </Button>
             ) : null}
@@ -357,6 +355,40 @@ export function SalesOrderDetails({
             <p className="whitespace-pre-line break-words rounded-xl border border-gray-100 bg-gray-50/70 p-4 text-sm leading-relaxed text-gray-700">
               {order.shippingAddress}
             </p>
+            {(order.carrier || order.trackingNumber || order.shippedAt) && (
+              <dl className="mt-4 space-y-2 border-t border-gray-100 pt-4 text-sm">
+                {order.carrier ? (
+                  <div className="flex items-start justify-between gap-4">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                      Carrier
+                    </dt>
+                    <dd className="text-right font-medium text-gray-800">
+                      {order.carrier}
+                    </dd>
+                  </div>
+                ) : null}
+                {order.trackingNumber ? (
+                  <div className="flex items-start justify-between gap-4">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                      Tracking Number
+                    </dt>
+                    <dd className="break-all text-right font-mono text-xs font-semibold text-gray-800">
+                      {order.trackingNumber}
+                    </dd>
+                  </div>
+                ) : null}
+                {order.shippedAt ? (
+                  <div className="flex items-start justify-between gap-4">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                      Shipped At
+                    </dt>
+                    <dd className="text-right font-medium text-gray-800">
+                      {formatSaleDateTime(order.shippedAt)}
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
+            )}
             <p className="mt-3 text-xs text-gray-500">
               Shipping details captured during checkout.
             </p>
@@ -428,20 +460,16 @@ export function SalesOrderDetails({
             {nextStatus ? (
               <>
                 <p className="text-sm leading-relaxed text-gray-600">
-                  {nextStatus === "shipped"
-                    ? "This order is paid and ready to ship. Marking it as shipped moves it to the next fulfillment step."
-                    : "This order has been marked as shipped. Marking it as delivered completes the order."}
+                  This order is paid and ready to ship. Add tracking details if
+                  available, then mark it as shipped. The buyer confirms
+                  delivery after receiving the order.
                 </p>
                 <Button
                   type="button"
                   onClick={() => onUpdateStatus(order)}
                   className="mt-4 w-full rounded-xl bg-leaf text-white hover:bg-leaf/90"
                 >
-                  {nextStatus === "shipped" ? (
-                    <Truck size={16} aria-hidden="true" />
-                  ) : (
-                    <CheckCircle2 size={16} aria-hidden="true" />
-                  )}
+                  <Truck size={16} aria-hidden="true" />
                   {getStatusActionLabel(nextStatus)}
                 </Button>
                 <p className="mt-3 text-xs leading-relaxed text-gray-500">

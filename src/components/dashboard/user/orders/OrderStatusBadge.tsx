@@ -10,6 +10,7 @@ const orderStyles: Record<OrderStatus, string> = {
 };
 
 const paymentStyles: Record<PaymentStatus, string> = {
+  unpaid: "bg-gray-100 text-gray-600",
   pending: "bg-yellow-50 text-yellow-700",
   paid: "bg-green-50 text-green-700",
   failed: "bg-red-50 text-red-700",
