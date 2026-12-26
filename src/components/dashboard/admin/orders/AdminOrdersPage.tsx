@@ -187,9 +187,22 @@ export function AdminOrdersPage() {
 
       try {
         const result = await refundAdminOrder(target._id, input);
-        toast.success(
-          `Refund processed for ${getDisplayOrderId(result)} · ${formatOrderDateTime(result.refund.refundedAt)}`,
-        );
+        if (result.refund.status === "processed") {
+          toast.success(
+            `Refund processed for ${getDisplayOrderId(result)} · ${formatOrderDateTime(result.refund.refundedAt)}`,
+          );
+        } else if (
+          result.refund.status === "processing" ||
+          result.refund.status === "requested"
+        ) {
+          toast.success(
+            `Refund submitted to Stripe for ${getDisplayOrderId(result)}. It will be marked refunded once Stripe confirms it.`,
+          );
+        } else {
+          toast.error(
+            `Refund status for ${getDisplayOrderId(result)}: ${result.refund.status}`,
+          );
+        }
         setRefundTarget(null);
         setRefundError(null);
         setReloadKey((key) => key + 1);

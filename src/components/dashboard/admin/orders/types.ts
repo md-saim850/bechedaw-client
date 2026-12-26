@@ -13,7 +13,13 @@ export type AdminOrderStatusFilter = SellerOrderStatusFilter;
 export type AdminPaymentStatusFilter = SellerPaymentStatusFilter;
 export type AdminOrdersSort = SellerSalesSort;
 export type AdminOrdersMeta = SellerSalesMeta;
-export type AdminRefundStatus = "none" | "requested" | "processed" | "rejected";
+export type AdminRefundStatus =
+  | "none"
+  | "requested"
+  | "processing"
+  | "processed"
+  | "failed"
+  | "rejected";
 
 export interface AdminOrderUser {
   id: string;
@@ -36,6 +42,8 @@ export interface AdminOrderRefundInfo {
   amount: number | null;
   refundedAt: string | null;
   refundedBy: string | null;
+  stripeRefundId?: string | null;
+  failureReason?: string | null;
   eligible: boolean;
   ineligibleReason: string | null;
 }

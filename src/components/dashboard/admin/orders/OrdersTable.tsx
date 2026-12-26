@@ -45,7 +45,13 @@ function OrderThumbnail({ order }: { order: AdminOrder }) {
 
 function getRefundActionTitle(order: AdminOrder): string {
   if (order.refund.status === "processed") return "Order has already been refunded";
-  if (order.refund.eligible) return "Process refund for this order";
+  if (order.refund.status === "processing") {
+    return "Stripe is processing a refund for this order";
+  }
+  if (order.refund.status === "failed" && order.refund.eligible) {
+    return "Retry Stripe refund for this order";
+  }
+  if (order.refund.eligible) return "Process refund via Stripe for this order";
   return order.refund.ineligibleReason ?? "Order is not eligible for a refund";
 }
 
@@ -155,6 +161,14 @@ export function OrdersTable({
                     {order.refund.status === "requested" ? (
                       <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">
                         Refund requested
+                      </span>
+                    ) : order.refund.status === "processing" ? (
+                      <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">
+                        Refund processing
+                      </span>
+                    ) : order.refund.status === "failed" ? (
+                      <span className="inline-flex items-center rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 ring-1 ring-inset ring-red-200">
+                        Refund failed
                       </span>
                     ) : null}
                   </div>

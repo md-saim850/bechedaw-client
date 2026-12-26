@@ -385,11 +385,15 @@ export function OrderDetails({
                     "rounded-2xl border p-4 sm:p-5",
                     refund.status === "processed"
                       ? "border-green-100 bg-green-50/60"
-                      : refund.status === "requested"
-                        ? "border-amber-100 bg-amber-50/70"
-                        : refund.eligible
-                          ? "border-gray-100 bg-white shadow-sm"
-                          : "border-gray-100 bg-gray-50/70",
+                      : refund.status === "failed" ||
+                          refund.status === "rejected"
+                        ? "border-red-100 bg-red-50/50"
+                        : refund.status === "processing" ||
+                            refund.status === "requested"
+                          ? "border-amber-100 bg-amber-50/70"
+                          : refund.eligible
+                            ? "border-gray-100 bg-white shadow-sm"
+                            : "border-gray-100 bg-gray-50/70",
                   )}
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -399,15 +403,22 @@ export function OrderDetails({
                           "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
                           refund.status === "processed"
                             ? "bg-green-100 text-leaf"
-                            : refund.status === "requested"
-                              ? "bg-amber-100 text-amber-700"
-                              : refund.eligible
-                                ? "bg-amber-50 text-amber-700"
-                                : "bg-gray-100 text-gray-500",
+                            : refund.status === "failed" ||
+                                refund.status === "rejected"
+                              ? "bg-red-100 text-red-600"
+                              : refund.status === "processing" ||
+                                  refund.status === "requested"
+                                ? "bg-amber-100 text-amber-700"
+                                : refund.eligible
+                                  ? "bg-amber-50 text-amber-700"
+                                  : "bg-gray-100 text-gray-500",
                         )}
                       >
                         {refund.status === "processed" ? (
                           <ShieldCheck size={19} />
+                        ) : refund.status === "failed" ||
+                          refund.status === "rejected" ? (
+                          <AlertTriangle size={19} />
                         ) : (
                           <RotateCcw size={19} />
                         )}
@@ -416,19 +427,31 @@ export function OrderDetails({
                         <h3 className="text-sm font-bold text-gray-900">
                           {refund.status === "processed"
                             ? "Refund Processed"
-                            : refund.status === "requested"
-                              ? "Refund Requested"
-                              : "Refund Management"}
+                            : refund.status === "processing"
+                              ? "Refund Processing"
+                              : refund.status === "requested"
+                                ? "Refund Requested"
+                                : refund.status === "failed"
+                                  ? "Refund Failed"
+                                  : refund.status === "rejected"
+                                    ? "Refund Rejected"
+                                    : "Refund Management"}
                         </h3>
                         <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-gray-500">
                           {refund.status === "processed"
-                            ? "This order has been refunded and its payment status is marked refunded."
-                            : refund.status === "requested"
-                              ? "A refund request is attached to this order. Review eligibility before processing."
-                              : refund.eligible
-                                ? `This paid order is eligible for a full refund of ${formatBDT(refund.amount ?? detail.amount)}. Fulfillment status will not be changed.`
-                                : (refund.ineligibleReason ??
-                                  "This order is not eligible for a refund.")}
+                            ? "This order has been refunded in Stripe and its payment status is marked refunded."
+                            : refund.status === "processing"
+                              ? "Stripe is processing this refund. The order will be marked refunded once Stripe confirms the refund succeeded."
+                              : refund.status === "requested"
+                                ? "A refund request is attached to this order. Review eligibility before processing it through Stripe."
+                                : refund.status === "failed" ||
+                                    refund.status === "rejected"
+                                  ? (refund.failureReason ||
+                                    "The previous refund attempt did not complete. You can review the order and retry the Stripe refund.")
+                                  : refund.eligible
+                                    ? `This paid order is eligible for a full Stripe refund of ${formatBDT(refund.amount ?? detail.amount)}. Fulfillment status will not be changed.`
+                                    : (refund.ineligibleReason ??
+                                      "This order is not eligible for a refund.")}
                         </p>
                       </div>
                     </div>
@@ -441,7 +464,10 @@ export function OrderDetails({
                         className="w-fit shrink-0 rounded-xl bg-amber-600 text-white hover:bg-amber-700"
                       >
                         <RotateCcw size={15} />
-                        Process Refund
+                        {refund.status === "failed" ||
+                        refund.status === "rejected"
+                          ? "Retry Refund"
+                          : "Process Refund"}
                       </Button>
                     ) : null}
                   </div>
@@ -465,6 +491,23 @@ export function OrderDetails({
                         <DetailRow label="Refunded At">
                           {formatOrderDateTime(refund.refundedAt)}
                         </DetailRow>
+                      ) : null}
+                      {refund.stripeRefundId ? (
+                        <DetailRow label="Stripe Refund ID">
+                          <span className="break-all font-mono text-xs">
+                            {refund.stripeRefundId}
+                          </span>
+                        </DetailRow>
+                      ) : null}
+                      {refund.failureReason ? (
+                        <div className="sm:col-span-2">
+                          <dt className="text-xs font-semibold uppercase tracking-wide text-red-600">
+                            Failure Reason
+                          </dt>
+                          <dd className="mt-1 whitespace-pre-line break-words text-sm text-red-700">
+                            {refund.failureReason}
+                          </dd>
+                        </div>
                       ) : null}
                       {refund.reason ? (
                         <div className="sm:col-span-2">

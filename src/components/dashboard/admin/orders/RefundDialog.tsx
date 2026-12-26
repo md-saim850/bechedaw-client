@@ -90,9 +90,10 @@ export function RefundDialog({
                   <RotateCcw size={21} />
                 </span>
                 <div>
-                  <DialogTitle>Process Refund</DialogTitle>
+                  <DialogTitle>Refund via Stripe</DialogTitle>
                   <DialogDescription className="mt-1">
-                    Review eligibility and record a full refund.
+                    Review eligibility and send a full refund to Stripe for the
+                    original payment.
                   </DialogDescription>
                 </div>
               </div>
@@ -156,6 +157,46 @@ export function RefundDialog({
                       : ""}
                     .
                   </p>
+                  {order.refund.stripeRefundId ? (
+                    <p className="mt-1 break-all font-mono text-[11px] text-leaf/80">
+                      {order.refund.stripeRefundId}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            ) : order.refund.status === "processing" ? (
+              <div className="flex items-start gap-2 rounded-xl border border-amber-100 bg-amber-50 p-3 text-sm text-amber-800">
+                <Clock3 size={16} className="mt-0.5 shrink-0" />
+                <div>
+                  <p className="font-semibold">Refund processing</p>
+                  <p className="mt-0.5 text-xs leading-relaxed">
+                    Stripe is processing this refund. The order will be marked
+                    refunded after Stripe confirms the refund succeeded.
+                  </p>
+                  {order.refund.stripeRefundId ? (
+                    <p className="mt-1 break-all font-mono text-[11px]">
+                      {order.refund.stripeRefundId}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            ) : order.refund.status === "failed" ||
+              order.refund.status === "rejected" ? (
+              <div className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700">
+                <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+                <div>
+                  <p className="font-semibold">
+                    {order.refund.status === "failed"
+                      ? "Previous refund failed"
+                      : "Refund rejected"}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed">
+                    {order.refund.failureReason ||
+                      "The previous refund attempt did not complete."}
+                    {refundEligible
+                      ? " You can retry the Stripe refund below."
+                      : ""}
+                  </p>
                 </div>
               </div>
             ) : !refundEligible ? (
@@ -170,11 +211,12 @@ export function RefundDialog({
               <div className="flex items-start gap-2 rounded-xl border border-green-100 bg-green-50 p-3 text-sm text-leaf">
                 <ShieldCheck size={16} className="mt-0.5 shrink-0" />
                 <p className="leading-relaxed">
-                  This paid order is eligible for a full refund of{" "}
+                  This paid order is eligible for a full Stripe refund of{" "}
                   <span className="font-semibold">
                     {formatBDT(order.amount)}
                   </span>
-                  . Order fulfillment status will not be changed.
+                  . Refund status will be confirmed by Stripe and its webhook.
+                  Order fulfillment status will not be changed.
                 </p>
               </div>
             )}
@@ -203,8 +245,8 @@ export function RefundDialog({
                 className="resize-none rounded-xl border-gray-200 text-sm focus-visible:ring-leaf"
               />
               <p className="text-xs text-gray-500">
-                Minimum 3 characters. The reason is stored with the order and
-                payment record.
+                Minimum 3 characters. The reason is stored with the order,
+                payment record, and Stripe refund metadata.
               </p>
             </div>
 
@@ -237,12 +279,15 @@ export function RefundDialog({
                 {isSubmitting ? (
                   <>
                     <Loader2 size={16} className="animate-spin" />
-                    Processing...
+                    Refunding via Stripe...
                   </>
                 ) : (
                   <>
                     <RotateCcw size={16} />
-                    Process Refund
+                    {order?.refund.status === "failed" ||
+                    order?.refund.status === "rejected"
+                      ? "Retry Refund"
+                      : "Process Refund"}
                   </>
                 )}
               </Button>
