@@ -1,10 +1,9 @@
-
 "use client";
 
-import { useState } from "react";
 import { toast } from "sonner";
 
 import ProductDetailsPage from "./ProductDetailsPage";
+import { api } from "@/lib/api";
 import type { Listing } from "@/types/listing";
 
 interface ProductDetailsClientProps {
@@ -14,47 +13,35 @@ interface ProductDetailsClientProps {
 export default function ProductDetailsClient({
   listing,
 }: ProductDetailsClientProps) {
-  const [checkoutLoading, setCheckoutLoading] = useState(false);
-
   const handleCheckout = async (listingId: string) => {
-    try {
-      setCheckoutLoading(true);
+    const shippingAddress = window.prompt("Enter your full shipping address");
+    if (!shippingAddress?.trim()) return;
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/payments/create-checkout-session`,
+    try {
+      const result = await api<{ url: string; orderId?: string }>(
+        "/payments/checkout-session",
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify({ listingId }),
-        }
+          body: JSON.stringify({
+            listingId,
+            shippingAddress: shippingAddress.trim(),
+          }),
+        },
       );
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          result.message || "Unable to start checkout"
-        );
-      }
 
       if (!result.url) {
         throw new Error("Checkout URL not found");
       }
 
-      window.location.href = result.url;
+      window.location.assign(result.url);
     } catch (error) {
       console.error("Checkout error:", error);
 
       toast.error(
         error instanceof Error
           ? error.message
-          : "Something went wrong"
+          : "Something went wrong",
       );
-    } finally {
-      setCheckoutLoading(false);
     }
   };
 
