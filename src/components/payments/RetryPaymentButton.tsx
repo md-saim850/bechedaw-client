@@ -59,7 +59,7 @@ export function RetryPaymentButton({
         ) : (
           <CreditCard className="h-4 w-4" aria-hidden="true" />
         )}
-        {submitting ? "Preparing checkout..." : "Try payment again"}
+        {submitting ? "Preparing checkout..." : "Retry Payment"}
       </Button>
 
       {error ? (

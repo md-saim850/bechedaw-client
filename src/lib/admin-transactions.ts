@@ -36,6 +36,7 @@ function buildFallbackMeta(
     stats: {
       totalTransactions: itemCount,
       paidTransactions: 0,
+      pendingTransactions: 0,
       refundedTransactions: 0,
       failedTransactions: 0,
       collectedRevenue: 0,

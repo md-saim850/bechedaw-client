@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,14 +8,24 @@ import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 
 import { PaymentStatusBadge } from "@/components/payments/PaymentStatusBadge";
-import { checkoutFormSchema, type CheckoutFormValues } from "@/schemas/checkout.schema";
-import { startOrderCheckout } from "@/lib/checkout";
+import {
+  checkoutFormSchema,
+  type CheckoutFormValues,
+} from "@/schemas/checkout.schema";
+import {
+  CHECKOUT_ADDRESS_PLACEHOLDER,
+  startOrderCheckout,
+} from "@/lib/checkout";
 import type { CheckoutOrderSummary } from "@/types/checkout";
 
-import { CheckoutProductCard } from "./CheckoutProductCard";
 import { CheckoutSellerCard } from "./CheckoutSellerCard";
-import { CheckoutShippingCard } from "./CheckoutShippingCard";
-import { CheckoutSummaryCard } from "./CheckoutSummaryCard";
+import { CheckoutSummary } from "./CheckoutSummary";
+import { OrderProductCard } from "./OrderProductCard";
+import {
+  PaymentMethodSelector,
+  type CheckoutPaymentMethod,
+} from "./PaymentMethodSelector";
+import { ShippingAddressForm } from "./ShippingAddressForm";
 
 interface CheckoutContentProps {
   order: CheckoutOrderSummary;
@@ -24,6 +33,13 @@ interface CheckoutContentProps {
 
 export function CheckoutContent({ order }: CheckoutContentProps) {
   const [serverError, setServerError] = useState("");
+  const [paymentMethod, setPaymentMethod] =
+    useState<CheckoutPaymentMethod>("stripe");
+  const paymentLock = useRef(false);
+  const savedShippingAddress =
+    order.shippingAddress === CHECKOUT_ADDRESS_PLACEHOLDER
+      ? ""
+      : order.shippingAddress;
 
   const {
     register,
@@ -33,24 +49,30 @@ export function CheckoutContent({ order }: CheckoutContentProps) {
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutFormSchema),
     defaultValues: {
-      shippingAddress: order.shippingAddress,
+      shippingAddress: savedShippingAddress,
     },
   });
 
   useEffect(() => {
-    reset({ shippingAddress: order.shippingAddress });
+    reset({ shippingAddress: savedShippingAddress });
     setServerError("");
-  }, [order.orderId, order.shippingAddress, reset]);
+    paymentLock.current = false;
+  }, [order.orderId, savedShippingAddress, reset]);
 
   const onSubmit = async (values: CheckoutFormValues) => {
+    if (paymentLock.current) return;
+
     setServerError("");
 
     if (!order.canPay) {
-      setServerError(
-        order.unavailableReason ?? "This order is not available for payment.",
-      );
+      const message =
+        order.unavailableReason ?? "This order is not available for payment.";
+      setServerError(message);
+      toast.error(message);
       return;
     }
+
+    paymentLock.current = true;
 
     try {
       const result = await startOrderCheckout(
@@ -59,6 +81,7 @@ export function CheckoutContent({ order }: CheckoutContentProps) {
       );
       window.location.assign(result.url);
     } catch (error) {
+      paymentLock.current = false;
       const message =
         error instanceof Error
           ? error.message
@@ -92,8 +115,8 @@ export function CheckoutContent({ order }: CheckoutContentProps) {
               Secure Checkout
             </h1>
             <p className="mt-2 text-sm text-gray-500">
-              Review your order and confirm the shipping address before
-              continuing to Stripe.
+              Review your order, confirm the shipping address, and choose a
+              payment method before continuing to Stripe.
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-gray-400">
               <span>Order {orderReference}</span>
@@ -115,25 +138,32 @@ export function CheckoutContent({ order }: CheckoutContentProps) {
         className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(320px,1fr)]"
       >
         <div className="space-y-6">
-          <CheckoutProductCard
+          <OrderProductCard
             product={order.product}
             currency={order.currency}
           />
 
           <CheckoutSellerCard seller={order.seller} />
 
-          <CheckoutShippingCard
+          <ShippingAddressForm
             registration={register("shippingAddress")}
             error={errors.shippingAddress?.message}
             disabled={isSubmitting || !order.canPay}
           />
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <CheckoutSummaryCard
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <PaymentMethodSelector
+            value={paymentMethod}
+            onChange={setPaymentMethod}
+            disabled={isSubmitting || !order.canPay}
+          />
+
+          <CheckoutSummary
             order={order}
             isSubmitting={isSubmitting}
             serverError={serverError}
+            paymentMethodLabel="Stripe Checkout"
           />
         </aside>
       </form>

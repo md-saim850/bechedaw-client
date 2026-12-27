@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -30,7 +29,7 @@ export default function ProductPurchase({
   return (
     <div className="space-y-3">
       <Button
-        className="w-full bg-green-700 hover:bg-green-800"
+        className="w-full bg-leaf text-white hover:bg-leaf/90"
         size="lg"
         disabled={disabled || loading}
         onClick={handleCheckout}
@@ -40,7 +39,7 @@ export default function ProductPurchase({
       </Button>
 
       <div className="flex items-center justify-center gap-2 text-xs text-gray-500">
-        <ShieldCheck size={15} className="text-green-600" />
+        <ShieldCheck size={15} className="text-leaf" />
         Secure checkout powered by Stripe
       </div>
     </div>

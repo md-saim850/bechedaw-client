@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronRight, CreditCard } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, CreditCard, ExternalLink } from "lucide-react";
 
 import { PaymentStatusBadge } from "@/components/payments/PaymentStatusBadge";
 import { Button } from "@/components/ui/button";
@@ -91,17 +92,31 @@ export function PaymentsCards({
             </div>
           </dl>
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onView(payment)}
-            disabled={disabled}
-            className="mt-4 w-full rounded-xl border-gray-200 text-xs font-semibold text-gray-700 hover:border-leaf hover:text-leaf"
-          >
-            <CreditCard size={14} aria-hidden="true" />
-            View transaction details
-            <ChevronRight size={14} aria-hidden="true" />
-          </Button>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onView(payment)}
+              disabled={disabled}
+              className="w-full rounded-xl border-gray-200 text-xs font-semibold text-gray-700 hover:border-leaf hover:text-leaf"
+            >
+              <CreditCard size={14} aria-hidden="true" />
+              View Payment Details
+              <ChevronRight size={14} aria-hidden="true" />
+            </Button>
+            {payment.orderId ? (
+              <Button
+                asChild
+                variant="ghost"
+                className="w-full rounded-xl bg-mint/50 text-xs font-semibold text-leaf hover:bg-mint"
+              >
+                <Link href={`/dashboard/user/orders/${payment.orderId}`}>
+                  View Order
+                  <ExternalLink size={14} aria-hidden="true" />
+                </Link>
+              </Button>
+            ) : null}
+          </div>
         </article>
       ))}
     </div>

@@ -12,6 +12,7 @@ export type AdminTransactionsSort = "newest" | "oldest";
 export interface AdminTransactionStats {
   totalTransactions: number;
   paidTransactions: number;
+  pendingTransactions: number;
   refundedTransactions: number;
   failedTransactions: number;
   collectedRevenue: number;

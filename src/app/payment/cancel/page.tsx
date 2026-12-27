@@ -6,7 +6,7 @@ import { PaymentCancelContent } from "@/components/payments/PaymentCancelContent
 import { PaymentResultCard } from "@/components/payments/PaymentResultCard";
 
 export const metadata: Metadata = {
-  title: "Checkout Cancelled | Bechedaw",
+  title: "Payment Cancelled | Bechedaw",
   description: "Your Bechedaw Stripe checkout was cancelled.",
 };
 
@@ -15,8 +15,8 @@ function PaymentCancelFallback() {
     <PaymentResultCard
       tone="neutral"
       icon={<XCircle className="h-8 w-8" aria-hidden="true" />}
-      title="Checkout cancelled"
-      description="Loading your checkout cancellation details."
+      title="Payment cancelled"
+      description="Loading your order information and cancellation details."
     />
   );
 }

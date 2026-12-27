@@ -11,6 +11,7 @@ import {
   RefreshCw,
   SearchX,
   ShieldCheck,
+  ShoppingBag,
   XCircle,
 } from "lucide-react";
 
@@ -215,9 +216,8 @@ export function PaymentSuccessContent() {
   const amountLabel = formatPaymentAmount(status.amount, status.currency);
   const paidAtLabel = formatPaymentDate(status.paidAt);
   const createdAtLabel = formatPaymentDate(status.createdAt);
-  const isVerified =
-    status.verified &&
-    (status.status === "paid" || status.status === "refunded");
+  const isPaid = status.verified && status.status === "paid";
+  const isRefunded = status.verified && status.status === "refunded";
   const busy = loading || refreshing;
 
   const refreshNotice = error ? (
@@ -229,85 +229,95 @@ export function PaymentSuccessContent() {
     </p>
   ) : null;
 
-  if (isVerified) {
-    const isRefunded = status.status === "refunded";
+  const verifiedDetails = (
+    <dl className="space-y-2">
+      <PaymentDetailRow label="Verification status">
+        <PaymentStatusBadge
+          status={status.status}
+          label={isPaid ? "Verified" : "Refunded & verified"}
+        />
+      </PaymentDetailRow>
+      <PaymentDetailRow label="Order ID" mono>
+        {status.orderId}
+      </PaymentDetailRow>
+      {status.orderNumber ? (
+        <PaymentDetailRow label="Order number">
+          {status.orderNumber}
+        </PaymentDetailRow>
+      ) : null}
+      <PaymentDetailRow label="Transaction ID" mono>
+        {status.transactionId || "Not available"}
+      </PaymentDetailRow>
+      <PaymentDetailRow label="Paid amount">
+        {amountLabel ?? "Unavailable"}
+      </PaymentDetailRow>
+      <PaymentDetailRow label="Payment date">
+        {paidAtLabel ?? createdAtLabel ?? "Not available"}
+      </PaymentDetailRow>
+    </dl>
+  );
 
+  const verifiedFooter = (
+    <>
+      <Button
+        asChild
+        size="lg"
+        className="w-full bg-leaf text-white hover:bg-leaf/90"
+      >
+        <Link href={orderLink}>
+          View Order
+          <ArrowRight aria-hidden="true" />
+        </Link>
+      </Button>
+      <Button
+        asChild
+        variant="outline"
+        size="lg"
+        className="w-full border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+      >
+        <Link href="/browse">
+          <ShoppingBag aria-hidden="true" />
+          Continue Shopping
+        </Link>
+      </Button>
+    </>
+  );
+
+  if (isPaid) {
     return (
       <PaymentResultCard
         tone="success"
-        icon={
-          <ShieldCheck className="h-8 w-8" aria-hidden="true" />
-        }
-        title={isRefunded ? "Payment refunded" : "Payment verified"}
+        icon={<ShieldCheck className="h-8 w-8" aria-hidden="true" />}
+        title="Payment successful"
         badge={
-          <PaymentStatusBadge
-            status={status.status}
-            label={isRefunded ? "Refunded · Verified" : "Paid · Verified"}
-          />
+          <PaymentStatusBadge status="paid" label="Paid · Verified" />
         }
-        description={
-          isRefunded
-            ? "This payment was verified by Bechedaw's server and has been marked as refunded."
-            : "Your payment has been verified by Bechedaw's server and the confirmed status has been saved to your order."
-        }
-        footer={
-          <>
-            <Button
-              asChild
-              size="lg"
-              className="w-full bg-leaf text-white hover:bg-leaf/90"
-            >
-              <Link href={orderLink}>
-                View order details
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              className="w-full border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900"
-              disabled={busy}
-              onClick={checkAgain}
-            >
-              {busy ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <RefreshCw className="h-4 w-4" aria-hidden="true" />
-              )}
-              Refresh status
-            </Button>
-          </>
-        }
+        description="Your payment was verified by Bechedaw's server and the confirmed status has been saved to your order."
+        footer={verifiedFooter}
       >
         {refreshNotice}
-        <dl className="space-y-2">
-          <PaymentDetailRow label="Verification status">
-            <PaymentStatusBadge
-              status={status.status}
-              label={isRefunded ? "Refunded & verified" : "Verified"}
-            />
-          </PaymentDetailRow>
-          <PaymentDetailRow label="Order ID" mono>
-            {status.orderId}
-          </PaymentDetailRow>
-          {status.orderNumber ? (
-            <PaymentDetailRow label="Order number">
-              {status.orderNumber}
-            </PaymentDetailRow>
-          ) : null}
-          {status.transactionId ? (
-            <PaymentDetailRow label="Transaction ID" mono>
-              {status.transactionId}
-            </PaymentDetailRow>
-          ) : null}
-          {amountLabel ? (
-            <PaymentDetailRow label="Amount">{amountLabel}</PaymentDetailRow>
-          ) : null}
-          {paidAtLabel ? (
-            <PaymentDetailRow label="Paid at">{paidAtLabel}</PaymentDetailRow>
-          ) : null}
-        </dl>
+        {verifiedDetails}
+      </PaymentResultCard>
+    );
+  }
+
+  if (isRefunded) {
+    return (
+      <PaymentResultCard
+        tone="neutral"
+        icon={<ShieldCheck className="h-8 w-8" aria-hidden="true" />}
+        title="Payment refunded"
+        badge={
+          <PaymentStatusBadge
+            status="refunded"
+            label="Refunded · Verified"
+          />
+        }
+        description="This payment was verified by Bechedaw's server and has been marked as refunded."
+        footer={verifiedFooter}
+      >
+        {refreshNotice}
+        {verifiedDetails}
       </PaymentResultCard>
     );
   }

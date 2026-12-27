@@ -48,11 +48,6 @@ export interface WishlistRemoveResponse {
   listingId: string;
 }
 
-export interface CheckoutSessionResponse {
-  url?: string;
-  orderId?: string;
-}
-
 export const DEFAULT_WISHLIST_FILTERS: WishlistFilterValues = {
   search: "",
   category: "",

@@ -245,12 +245,25 @@ export function OrderActions({ order, onUpdated }: OrderActionsProps) {
           )}
         </>
       ) : (
-        <div className="rounded-xl bg-gray-50 p-3 text-xs leading-relaxed text-gray-500">
-          {isCancelled
-            ? "This order was cancelled and needs no further action."
-            : order.paymentStatus !== "paid"
-              ? "Waiting for payment confirmation. Order actions will become available once payment is confirmed."
-              : "The seller is preparing this order. Delivery confirmation will become available after the order is marked as shipped."}
+        <div className="space-y-3">
+          <div className="rounded-xl bg-gray-50 p-3 text-xs leading-relaxed text-gray-500">
+            {isCancelled
+              ? "This order was cancelled and needs no further action."
+              : order.paymentStatus !== "paid"
+                ? "Waiting for payment confirmation. Order actions will become available once payment is confirmed."
+                : "The seller is preparing this order. Delivery confirmation will become available after the order is marked as shipped."}
+          </div>
+
+          {!isCancelled &&
+          order.paymentStatus !== "paid" &&
+          order.paymentStatus !== "refunded" ? (
+            <Link
+              href={`/checkout/${order._id}`}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-leaf py-3 text-sm font-semibold text-white transition hover:bg-leaf/90"
+            >
+              Complete payment
+            </Link>
+          ) : null}
         </div>
       )}
     </div>

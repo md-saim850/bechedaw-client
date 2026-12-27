@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { RotateCcw, SearchX } from "lucide-react";
 import { toast } from "sonner";
 
@@ -22,13 +23,11 @@ import {
   formatCategoryLabel,
   hasActiveWishlistFilters,
 } from "@/components/dashboard/user/wishlist/wishlist-utils";
-import {
-  getWishlist,
-  removeFromWishlist,
-  startListingCheckout,
-} from "@/lib/wishlist";
+import { createListingOrder } from "@/lib/checkout";
+import { getWishlist, removeFromWishlist } from "@/lib/wishlist";
 
 export default function WishlistPage() {
+  const router = useRouter();
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -130,29 +129,26 @@ export default function WishlistPage() {
     }
   }, []);
 
-  const handleBuyNow = useCallback(async (item: WishlistItem) => {
-    if (!item.listing || !item.available) return;
+  const handleBuyNow = useCallback(
+    async (item: WishlistItem) => {
+      if (!item.listing || !item.available) return;
 
-    const shippingAddress = window.prompt("Enter your full shipping address");
-    if (!shippingAddress?.trim()) return;
+      setBuyingId(item.listingId);
 
-    setBuyingId(item.listingId);
-
-    try {
-      const result = await startListingCheckout(
-        item.listing._id,
-        shippingAddress.trim(),
-      );
-      window.location.assign(result.url);
-    } catch (checkoutError) {
-      toast.error(
-        checkoutError instanceof Error
-          ? checkoutError.message
-          : "Unable to start checkout",
-      );
-      setBuyingId(null);
-    }
-  }, []);
+      try {
+        const order = await createListingOrder(item.listing._id);
+        router.push(`/checkout/${order.orderId}`);
+      } catch (checkoutError) {
+        toast.error(
+          checkoutError instanceof Error
+            ? checkoutError.message
+            : "Unable to start checkout",
+        );
+        setBuyingId(null);
+      }
+    },
+    [router],
+  );
 
   return (
     <div className="space-y-6 sm:space-y-8">

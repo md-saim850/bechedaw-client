@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
@@ -12,6 +13,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { authClient } from "@/lib/auth-client";
 import { getCheckoutOrder } from "@/lib/checkout";
 import type { CheckoutOrderSummary } from "@/types/checkout";
 
@@ -159,12 +161,23 @@ interface CheckoutPageProps {
 }
 
 export function CheckoutPage({ orderId }: CheckoutPageProps) {
+  const router = useRouter();
+  const { data: session, isPending: isAuthPending } = authClient.useSession();
   const [order, setOrder] = useState<CheckoutOrderSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const hasSession = Boolean(session?.user);
 
   useEffect(() => {
+    if (isAuthPending) return;
+
+    if (!hasSession) {
+      const next = encodeURIComponent(`/checkout/${orderId}`);
+      router.replace(`/login?next=${next}`);
+      return;
+    }
+
     let active = true;
     const controller = new AbortController();
 
@@ -193,7 +206,7 @@ export function CheckoutPage({ orderId }: CheckoutPageProps) {
       active = false;
       controller.abort();
     };
-  }, [orderId, reloadKey]);
+  }, [hasSession, isAuthPending, orderId, reloadKey, router]);
 
   if (loading && !order) {
     return <CheckoutLoading />;

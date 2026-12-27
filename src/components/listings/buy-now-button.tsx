@@ -1,29 +1,35 @@
 "use client";
+
 import { useState } from "react";
-import { api } from "@/lib/api";
+import { useRouter } from "next/navigation";
+
+import { createListingOrder } from "@/lib/checkout";
+
 export function BuyNowButton({ listingId }: { listingId: string }) {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
+
   async function buy() {
-    const shippingAddress = window.prompt("Enter your full shipping address");
-    if (!shippingAddress?.trim()) return;
+    if (busy) return;
+
     try {
       setBusy(true);
-      const result = await api<{ url: string }>("/payments/checkout-session", {
-        method: "POST",
-        body: JSON.stringify({ listingId, shippingAddress }),
-      });
-      if (!result.url) throw new Error("Checkout URL was not returned");
-      window.location.assign(result.url);
-    } catch (e) {
-      window.alert(e instanceof Error ? e.message : "Unable to start checkout");
-    } finally {
+      const order = await createListingOrder(listingId);
+      router.push(`/checkout/${order.orderId}`);
+    } catch (error) {
+      window.alert(
+        error instanceof Error ? error.message : "Unable to start checkout",
+      );
       setBusy(false);
     }
   }
+
   return (
     <button
-      onClick={buy}
+      type="button"
+      onClick={() => void buy()}
       disabled={busy}
+      aria-busy={busy}
       className="rounded-full bg-leaf px-6 py-3 font-semibold text-white disabled:opacity-50"
     >
       {busy ? "Preparing checkout…" : "Buy now"}

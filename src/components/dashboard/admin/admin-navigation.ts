@@ -44,8 +44,8 @@ export const adminMainNavigation: AdminNavItemConfig[] = [
     icon: ShoppingBag,
   },
   {
-    title: "Transactions",
-    href: "/dashboard/admin/transactions",
+    title: "Payments",
+    href: "/dashboard/admin/payments",
     icon: CreditCard,
   },
   {

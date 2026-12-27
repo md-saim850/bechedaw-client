@@ -106,12 +106,13 @@ export default function RegisterPage() {
       }
 
       // Register user with Better Auth
+      const trimmedImage = imageUrl.trim();
       const { error } = await authClient.signUp.email({
         name: values.name,
         email: values.email,
         password: values.password,
-        image: imageUrl || undefined,
         role: values.role,
+        ...(trimmedImage ? { image: trimmedImage } : {}),
       });
 
       if (error) {

@@ -13,9 +13,9 @@ export const auth = betterAuth({
     additionalFields: {
       role: {
         type: "string",
-        required: true,
+        required: false,
         defaultValue: "user",
-        input: false,
+        input: true,
       },
       sellerStatus: {
         type: "string",
@@ -31,6 +31,27 @@ export const auth = betterAuth({
         required: false,
         defaultValue: false,
         input: false,
+      },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          const requestedRole =
+            user.role === "seller" ? "seller" : "user";
+          const sellerStatus =
+            requestedRole === "seller" ? "pending" : "none";
+
+          return {
+            data: {
+              ...user,
+              role: requestedRole,
+              sellerStatus,
+              isBanned: false,
+            },
+          };
+        },
       },
     },
   },

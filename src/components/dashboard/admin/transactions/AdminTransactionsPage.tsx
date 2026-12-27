@@ -13,6 +13,7 @@ import { getAdminTransactions } from "@/lib/admin-transactions";
 import { cn } from "@/lib/utils";
 import { EmptyTransactionsState } from "./EmptyTransactionsState";
 import { TransactionDetails } from "./TransactionDetails";
+import { TransactionsCards } from "./TransactionsCards";
 import { TransactionsFilters } from "./TransactionsFilters";
 import { TransactionsPagination } from "./TransactionsPagination";
 import { TransactionsSkeleton } from "./TransactionsSkeleton";
@@ -47,6 +48,7 @@ const EMPTY_META: AdminTransactionsMeta = {
   stats: {
     totalTransactions: 0,
     paidTransactions: 0,
+    pendingTransactions: 0,
     refundedTransactions: 0,
     failedTransactions: 0,
     collectedRevenue: 0,
@@ -267,7 +269,14 @@ export function AdminTransactionsPage() {
               loading && "pointer-events-none opacity-60",
             )}
           >
-            <TransactionsTable
+            <div className="hidden md:block">
+              <TransactionsTable
+                transactions={transactions}
+                disabled={loading}
+                onView={openDetails}
+              />
+            </div>
+            <TransactionsCards
               transactions={transactions}
               disabled={loading}
               onView={openDetails}

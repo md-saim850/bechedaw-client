@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  CreditCard,
   DollarSign,
   LayoutDashboard,
   Package,
@@ -30,6 +31,11 @@ export const sellerMainNavigation: SellerNavItemConfig[] = [
     title: "My Sales",
     href: "/dashboard/seller/sales",
     icon: DollarSign,
+  },
+  {
+    title: "Payments",
+    href: "/dashboard/seller/payments",
+    icon: CreditCard,
   },
   {
     title: "My Purchases",
