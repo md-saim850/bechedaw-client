@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, RotateCcw, ShoppingBag } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { api } from "@/lib/api";
 import { getFeaturedListings } from "@/lib/home";
+import { getPublicListings } from "@/lib/listings";
 import type { Listing } from "@/types/listing";
 import { ListingCard } from "./listing-card";
 
@@ -33,12 +33,12 @@ export function ListingGrid({
         const data = await getFeaturedListings(4);
         setItems(Array.isArray(data) ? data : []);
       } else {
-        const params = new URLSearchParams({ limit: "12" });
-        if (categoryId) params.set("categoryId", categoryId);
-        else if (categoryName) params.set("category", categoryName);
-
-        const data = await api<Listing[]>(`/listings?${params.toString()}`);
-        setItems(Array.isArray(data) ? data : []);
+        const result = await getPublicListings({
+          limit: 12,
+          ...(categoryId ? { categoryId } : {}),
+          ...(!categoryId && categoryName ? { category: categoryName } : {}),
+        });
+        setItems(result.items);
       }
     } catch (loadError) {
       setError(
