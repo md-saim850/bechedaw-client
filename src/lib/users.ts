@@ -1,4 +1,5 @@
 import { api } from "@/lib/api";
+import type { BuyerDashboardOverview } from "@/components/dashboard/user/dashboard-types";
 import type {
   ProfileUpdateInput,
   UserProfile,
@@ -15,4 +16,8 @@ export function updateMyProfile(
     method: "PATCH",
     body: JSON.stringify(input),
   });
+}
+
+export function getBuyerDashboardOverview(): Promise<BuyerDashboardOverview> {
+  return api<BuyerDashboardOverview>("/users/dashboard/overview");
 }
