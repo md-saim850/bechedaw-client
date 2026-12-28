@@ -5,8 +5,14 @@ import { db, client } from "@/lib/db";
 export const auth = betterAuth({
   database: mongodbAdapter(db, { client }),
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL,
-  trustedOrigins: [process.env.CLIENT_URL || "http://localhost:3000"],
+  baseURL: process.env.BETTER_AUTH_URL?.trim().replace(/\/+$/, ""),
+  trustedOrigins: [
+    process.env.CLIENT_URL || "http://localhost:3000",
+    ...(process.env.CLIENT_ORIGINS || "")
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+  ],
   emailAndPassword: { enabled: true, minPasswordLength: 8, autoSignIn: false },
   plugins: [jwt()],
   user: {

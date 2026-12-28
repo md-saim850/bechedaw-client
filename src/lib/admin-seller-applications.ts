@@ -1,12 +1,11 @@
 import { api, apiWithMeta } from "@/lib/api";
 import { getClientToken } from "@/lib/get-client-token";
+import { apiUrl } from "@/lib/api-config";
 import type {
   AdminSellerApplication,
   SellerApplicationStatus,
   SellerApplicationsMeta,
 } from "@/components/dashboard/admin/seller-applications/types";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 export async function getAdminSellerApplications(query: {
   q?: string;
@@ -89,7 +88,7 @@ export function reviewSellerApplication(
 
 export async function getSellerApplicationDocument(documentUrl: string) {
   const token = typeof window !== "undefined" ? await getClientToken() : undefined;
-  const response = await fetch(`${API_URL}${documentUrl}`, {
+  const response = await fetch(apiUrl(documentUrl), {
     credentials: "include",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });

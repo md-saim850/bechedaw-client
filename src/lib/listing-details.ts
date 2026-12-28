@@ -1,9 +1,6 @@
 import { cache } from "react";
 import type { Listing } from "@/types/listing";
-
-const API_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
-).replace(/\/+$/, "");
+import { apiUrl } from "@/lib/api-config";
 
 const OBJECT_ID_PATTERN = /^[a-f\d]{24}$/i;
 const MAX_RELATED_LISTINGS = 8;
@@ -31,7 +28,7 @@ export function getListingCategoryId(listing: Listing): string | undefined {
 }
 
 async function fetchPublicApi(path: string): Promise<Response> {
-  return fetch(`${API_URL}${path}`, {
+  return fetch(apiUrl(path), {
     cache: "no-store",
     headers: { Accept: "application/json" },
   });

@@ -1,5 +1,6 @@
 import { api, apiWithMeta } from "@/lib/api";
 import { getClientToken } from "@/lib/get-client-token";
+import { apiUrl } from "@/lib/api-config";
 import type { SellerListing } from "@/components/dashboard/seller/listings/types";
 import type { SellerSale } from "@/components/dashboard/seller/sales/types";
 import type {
@@ -10,7 +11,6 @@ import type {
   AdminSellersQuery,
 } from "@/components/dashboard/admin/sellers/types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 const DEFAULT_LIMIT = 10;
 
 function buildQueryString(
@@ -184,7 +184,7 @@ export async function getAdminSellerDocument(
   const token =
     typeof window !== "undefined" ? await getClientToken() : undefined;
   const response = await fetch(
-    `${API_URL}/admin/sellers/${encodeURIComponent(sellerId)}/document`,
+    apiUrl(`/admin/sellers/${encodeURIComponent(sellerId)}/document`),
     {
       credentials: "include",
       headers: token ? { Authorization: `Bearer ${token}` } : {},

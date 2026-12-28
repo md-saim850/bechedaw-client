@@ -1,13 +1,12 @@
 import { getClientToken } from "@/lib/get-client-token";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+import { apiUrl } from "@/lib/api-config";
 
 async function request(path: string, init: RequestInit = {}): Promise<unknown> {
   const token =
     typeof window !== "undefined" ? await getClientToken() : undefined;
   const isFormData =
     typeof FormData !== "undefined" && init.body instanceof FormData;
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await fetch(apiUrl(path), {
     ...init,
     credentials: "include",
     headers: {
