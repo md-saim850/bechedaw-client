@@ -12,11 +12,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
-import {
-  getAdminUsers,
-  promoteAdminUserToSeller,
-  updateAdminUserBanStatus,
-} from "@/lib/admin-users";
+import { getAdminUsers, updateAdminUserBanStatus } from "@/lib/admin-users";
 import { cn } from "@/lib/utils";
 import { EmptyUsersState } from "./EmptyUsersState";
 import { UserConfirmDialog } from "./UserConfirmDialog";
@@ -134,11 +130,6 @@ export function AdminUsersPage() {
     setConfirmAction(user.isBanned ? "unban" : "ban");
   }, []);
 
-  const requestPromote = useCallback((user: AdminUser) => {
-    setConfirmTarget(user);
-    setConfirmAction("promote");
-  }, []);
-
   const closeConfirm = useCallback(() => {
     if (actionSubmitting) return;
     setConfirmTarget(null);
@@ -154,18 +145,13 @@ export function AdminUsersPage() {
     setActionSubmitting(true);
 
     try {
-      if (action === "promote") {
-        await promoteAdminUserToSeller(target._id);
-        toast.success(`${label} promoted to seller`);
-      } else {
-        const isBanned = action === "ban";
-        await updateAdminUserBanStatus(target._id, isBanned);
-        toast.success(
-          isBanned
-            ? `${label} has been banned`
-            : `${label} has been unbanned`,
-        );
-      }
+      const isBanned = action === "ban";
+      await updateAdminUserBanStatus(target._id, isBanned);
+      toast.success(
+        isBanned
+          ? `${label} has been banned`
+          : `${label} has been unbanned`,
+      );
 
       setConfirmTarget(null);
       setConfirmAction(null);
@@ -197,9 +183,9 @@ export function AdminUsersPage() {
             User Management
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-gray-500">
-            Browse, search and moderate all registered marketplace accounts,
-            review their orders, manage bans and promote eligible users to
-            sellers.
+            Browse, search and moderate regular marketplace users, review
+            their details and orders, and manage account access. Seller
+            accounts are managed from Seller Management.
           </p>
         </div>
 
@@ -224,7 +210,7 @@ export function AdminUsersPage() {
               Updating...
             </span>
           ) : (
-            <span>Search matches account name and email.</span>
+            <span>Search matches account name, email and phone.</span>
           )}
         </div>
       </section>
@@ -300,7 +286,6 @@ export function AdminUsersPage() {
               disabled={actionSubmitting}
               onView={openDetails}
               onToggleBan={requestToggleBan}
-              onPromote={requestPromote}
             />
           </div>
 
@@ -321,7 +306,6 @@ export function AdminUsersPage() {
         refreshKey={detailRefreshKey}
         onClose={closeDetails}
         onToggleBan={requestToggleBan}
-        onPromote={requestPromote}
       />
 
       <UserConfirmDialog

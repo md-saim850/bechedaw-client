@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   User,
   Mail,
+  Phone,
   Lock,
   Image as ImageIcon,
   ShoppingBag,
@@ -83,7 +84,7 @@ export default function RegisterPage() {
     formState: { errors, isSubmitting },
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { role: "user" },
+    defaultValues: { role: "user", phone: "" },
   });
 
   const selectedRole = watch("role");
@@ -107,11 +108,15 @@ export default function RegisterPage() {
 
       // Register user with Better Auth
       const trimmedImage = imageUrl.trim();
+      const trimmedPhone = values.phone?.trim() ?? "";
       const { error } = await authClient.signUp.email({
         name: values.name,
         email: values.email,
         password: values.password,
         role: values.role,
+        ...(values.role === "seller" && trimmedPhone
+          ? { phone: trimmedPhone }
+          : {}),
         ...(trimmedImage ? { image: trimmedImage } : {}),
       });
 
@@ -334,6 +339,43 @@ export default function RegisterPage() {
                   <p className="text-xs text-red-500">{errors.email.message}</p>
                 )}
               </div>
+
+              {/* Seller Phone Number */}
+              {selectedRole === "seller" && (
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="phone"
+                    className="font-semibold text-slate-700"
+                  >
+                    Phone number
+                  </Label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-orange-500" />
+                    <Input
+                      id="phone"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      placeholder="+8801XXXXXXXXX"
+                      className={cn(
+                        inputClass,
+                        "focus-visible:border-orange-500 focus-visible:ring-orange-500/20",
+                      )}
+                      aria-invalid={Boolean(errors.phone)}
+                      {...register("phone")}
+                    />
+                  </div>
+                  <p className="text-xs text-slate-400">
+                    Use a valid Bangladeshi mobile number, such as 01712345678
+                    or +8801712345678.
+                  </p>
+                  {errors.phone && (
+                    <p className="text-xs text-red-500">
+                      {errors.phone.message}
+                    </p>
+                  )}
+                </div>
+              )}
 
               {/* Profile Image Upload */}
               <div className="space-y-3">

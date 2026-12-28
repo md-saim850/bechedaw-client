@@ -26,7 +26,11 @@ interface ActionConfig {
 interface SellerActionsProps {
   seller: Pick<
     AdminSeller,
-    "_id" | "sellerStatus" | "isBanned" | "hasApplication"
+    | "_id"
+    | "sellerStatus"
+    | "isBanned"
+    | "hasApplication"
+    | "applicationStatus"
   >;
   disabled?: boolean;
   showLabels?: boolean;
@@ -35,30 +39,38 @@ interface SellerActionsProps {
 }
 
 function getSellerActions(
-  seller: Pick<AdminSeller, "sellerStatus" | "isBanned" | "hasApplication">,
+  seller: Pick<
+    AdminSeller,
+    "sellerStatus" | "isBanned" | "hasApplication" | "applicationStatus"
+  >,
 ): ActionConfig[] {
   const actions: ActionConfig[] = [];
   const status = seller.sellerStatus;
 
-  if (status === "pending" && seller.hasApplication) {
-    actions.push(
-      {
-        action: "approve",
-        label: "Approve",
-        title: "Approve seller application",
-        icon: CheckCircle2,
-        className:
-          "border-green-200 text-green-700 hover:bg-green-50 hover:text-green-800",
-      },
-      {
+  if (status === "pending") {
+    actions.push({
+      action: "approve",
+      label: "Approve",
+      title: "Approve seller",
+      icon: CheckCircle2,
+      className:
+        "border-green-200 text-green-700 hover:bg-green-50 hover:text-green-800",
+    });
+
+    if (
+      seller.hasApplication &&
+      seller.applicationStatus === "pending"
+    ) {
+      actions.push({
         action: "reject",
         label: "Reject",
         title: "Reject seller application",
         icon: XCircle,
         className:
           "border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700",
-      },
-    );
+      });
+    }
+
     return actions;
   }
 

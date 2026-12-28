@@ -8,6 +8,7 @@ import {
   Armchair,
   BookOpen,
   CarFront,
+  Dumbbell,
   FolderOpen,
   Refrigerator,
   RotateCcw,
@@ -21,8 +22,23 @@ import { Button } from "@/components/ui/button";
 import { getPublicCategories, type PublicCategory } from "@/lib/home";
 import { MotionReveal } from "./MotionReveal";
 
-function resolveCategoryIcon(name: string): LucideIcon {
-  const lower = name.toLowerCase();
+const CATEGORY_ICON_MAP: Record<string, LucideIcon> = {
+  smartphone: Smartphone,
+  shirt: Shirt,
+  refrigerator: Refrigerator,
+  "book-open": BookOpen,
+  dumbbell: Dumbbell,
+  "car-front": CarFront,
+  armchair: Armchair,
+};
+
+function resolveCategoryIcon(category: PublicCategory): LucideIcon {
+  const iconKey = category.icon?.trim().toLowerCase();
+  if (iconKey && CATEGORY_ICON_MAP[iconKey]) {
+    return CATEGORY_ICON_MAP[iconKey];
+  }
+
+  const lower = category.name.toLowerCase();
   if (lower.includes("electron") || lower.includes("phone") || lower.includes("tech")) {
     return Smartphone;
   }
@@ -31,6 +47,9 @@ function resolveCategoryIcon(name: string): LucideIcon {
   }
   if (lower.includes("vehic") || lower.includes("car") || lower.includes("bike")) {
     return CarFront;
+  }
+  if (lower.includes("sport") || lower.includes("fitness") || lower.includes("gym")) {
+    return Dumbbell;
   }
   if (lower.includes("book")) {
     return BookOpen;
@@ -140,16 +159,20 @@ export function CategoryGrid() {
         ) : (
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {categories.slice(0, 12).map((category) => {
-              const Icon = resolveCategoryIcon(category.name);
+              const Icon = resolveCategoryIcon(category);
+              const listingCount = Number.isFinite(category.listingCount)
+                ? category.listingCount
+                : 0;
               const countLabel =
-                category.listingCount === 1
+                listingCount === 1
                   ? "1 listing"
-                  : `${category.listingCount} listings`;
+                  : `${listingCount} listings`;
+              const categorySlug = category.slug || category.name;
 
               return (
                 <Link
                   key={category._id}
-                  href={`/browse?categoryId=${encodeURIComponent(category._id)}&category=${encodeURIComponent(category.name)}`}
+                  href={`/browse?category=${encodeURIComponent(categorySlug)}`}
                   className="group rounded-2xl border border-black/5 bg-white p-5 transition hover:-translate-y-1 hover:border-leaf/30 hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf"
                 >
                   <span className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-mint text-leaf transition group-hover:bg-leaf group-hover:text-white">

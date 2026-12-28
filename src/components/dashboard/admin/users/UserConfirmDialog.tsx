@@ -8,7 +8,6 @@ import {
   Ban,
   Loader2,
   ShieldCheck,
-  UserCheck,
   UserRound,
   X,
 } from "lucide-react";
@@ -49,14 +48,6 @@ const ACTION_COPY: Record<
     loadingLabel: "Unbanning...",
     description:
       "This user will regain access to their account and marketplace features.",
-    tone: "success",
-  },
-  promote: {
-    title: "Promote to seller?",
-    confirmLabel: "Promote to Seller",
-    loadingLabel: "Promoting...",
-    description:
-      "This user will be granted seller access, approved to create listings, and any pending seller application will be approved.",
     tone: "success",
   },
 };
@@ -129,10 +120,8 @@ export function UserConfirmDialog({
             >
               {action === "ban" ? (
                 <Ban size={22} />
-              ) : action === "unban" ? (
-                <ShieldCheck size={22} />
               ) : (
-                <UserCheck size={22} />
+                <ShieldCheck size={22} />
               )}
             </span>
             <div>
@@ -140,9 +129,7 @@ export function UserConfirmDialog({
                 {copy.title}
               </h2>
               <p className="mt-0.5 text-xs text-gray-500">
-                {action === "promote"
-                  ? "This changes the account role to seller."
-                  : "This changes the account access status."}
+                This changes the account access status.
               </p>
             </div>
           </div>

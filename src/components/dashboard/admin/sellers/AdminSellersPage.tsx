@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, Loader2, RotateCcw, Store } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
+  approveAdminSeller,
   getAdminSellers,
   reviewAdminSellerApplication,
   updateAdminSellerBanStatus,
@@ -58,6 +59,7 @@ export function AdminSellersPage() {
   const [confirmAction, setConfirmAction] =
     useState<AdminSellerAction | null>(null);
   const [actionSubmitting, setActionSubmitting] = useState(false);
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -150,52 +152,68 @@ export function AdminSellersPage() {
 
   const handleConfirmAction = useCallback(
     async (payload?: { rejectionReason?: string }) => {
-      if (!confirmTarget || !confirmAction || actionSubmitting) return;
+      if (
+        !confirmTarget ||
+        !confirmAction ||
+        actionSubmitting ||
+        submittingRef.current
+      ) {
+        return;
+      }
 
       const target = confirmTarget;
       const action = confirmAction;
       const label =
         target.businessName || target.name || target.email || "Seller";
+      const rejectionReason = payload?.rejectionReason?.trim() ?? "";
+
+      if (action === "reject" && !rejectionReason) {
+        toast.error("Rejection reason is required");
+        return;
+      }
+
+      submittingRef.current = true;
       setActionSubmitting(true);
 
       try {
+        let updated: AdminSeller | null = null;
+
         switch (action) {
           case "approve":
-            await reviewAdminSellerApplication(target._id, {
-              status: "approved",
-            });
+            updated = await approveAdminSeller(target._id);
             toast.success(`${label} approved as a seller`);
             break;
-          case "reject": {
-            const rejectionReason = payload?.rejectionReason?.trim() ?? "";
-            if (!rejectionReason) {
-              toast.error("Rejection reason is required");
-              setActionSubmitting(false);
-              return;
-            }
-            await reviewAdminSellerApplication(target._id, {
+          case "reject":
+            updated = await reviewAdminSellerApplication(target._id, {
               status: "rejected",
               rejectionReason,
             });
             toast.success(`${label}'s application was rejected`);
             break;
-          }
           case "suspend":
-            await updateAdminSellerSuspension(target._id, true);
+            updated = await updateAdminSellerSuspension(target._id, true);
             toast.success(`${label} has been suspended`);
             break;
           case "reinstate":
-            await updateAdminSellerSuspension(target._id, false);
+            updated = await updateAdminSellerSuspension(target._id, false);
             toast.success(`${label} has been reinstated`);
             break;
           case "ban":
-            await updateAdminSellerBanStatus(target._id, true);
+            updated = await updateAdminSellerBanStatus(target._id, true);
             toast.success(`${label} has been banned`);
             break;
           case "unban":
-            await updateAdminSellerBanStatus(target._id, false);
+            updated = await updateAdminSellerBanStatus(target._id, false);
             toast.success(`${label} has been unbanned`);
             break;
+        }
+
+        if (updated) {
+          setSellers((current) =>
+            current.map((seller) =>
+              seller._id === target._id ? updated! : seller,
+            ),
+          );
         }
 
         setConfirmTarget(null);
@@ -209,6 +227,7 @@ export function AdminSellersPage() {
             : "Unable to update seller",
         );
       } finally {
+        submittingRef.current = false;
         setActionSubmitting(false);
       }
     },
@@ -233,8 +252,8 @@ export function AdminSellersPage() {
             Seller Management
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-gray-500">
-            Review seller applications, inspect verification documents, approve
-            or reject applicants, and manage approved sellers, suspensions and
+            Review pending sellers, approve or reject seller accounts, inspect
+            verification details, and manage approved sellers, suspensions and
             bans.
           </p>
         </div>

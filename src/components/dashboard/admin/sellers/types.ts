@@ -27,6 +27,10 @@ export interface AdminSellerApplication {
   documentUrl: string;
   status: SellerApplicationStatus;
   rejectionReason: string | null;
+  approvedAt: string | null;
+  approvedBy: string | null;
+  rejectedAt: string | null;
+  rejectedBy: string | null;
   createdAt: string;
   updatedAt: string;
 }

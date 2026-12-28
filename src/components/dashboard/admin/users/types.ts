@@ -59,4 +59,4 @@ export interface AdminUserOrdersQuery {
   limit?: number;
 }
 
-export type UserConfirmAction = "ban" | "unban" | "promote";
+export type UserConfirmAction = "ban" | "unban";

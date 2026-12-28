@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   Package,
   ShoppingBag,
+  ClipboardCheck,
   Star,
   Store,
   Tags,
@@ -27,6 +28,11 @@ export const adminMainNavigation: AdminNavItemConfig[] = [
     title: "Sellers",
     href: "/dashboard/admin/sellers",
     icon: Store,
+  },
+  {
+    title: "Seller Applications",
+    href: "/dashboard/admin/seller-applications",
+    icon: ClipboardCheck,
   },
   {
     title: "Listings",

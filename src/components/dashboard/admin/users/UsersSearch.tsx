@@ -15,7 +15,7 @@ export function UsersSearch({
   id = "admin-users-search",
   value,
   onChange,
-  placeholder = "Search users by name or email...",
+  placeholder = "Search users by name, email or phone...",
   className,
 }: UsersSearchProps) {
   return (
@@ -32,7 +32,7 @@ export function UsersSearch({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        aria-label="Search users by name or email"
+        aria-label="Search users by name, email or phone"
         className="h-10 w-full border-gray-200 bg-white pl-9 pr-9 text-sm focus-visible:ring-leaf [&::-webkit-search-cancel-button]:hidden"
       />
 

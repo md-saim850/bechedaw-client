@@ -4,11 +4,7 @@ import { UserRound } from "lucide-react";
 import { formatDashboardDate } from "@/components/dashboard/seller/dashboard-format";
 import { cn } from "@/lib/utils";
 import { UserActions } from "./UserActions";
-import {
-  AccountStatusBadge,
-  SellerStatusBadge,
-  UserRoleBadge,
-} from "./UserBadges";
+import { AccountStatusBadge, UserRoleBadge } from "./UserBadges";
 import type { AdminUser } from "./types";
 
 interface UsersTableProps {
@@ -17,7 +13,6 @@ interface UsersTableProps {
   disabled?: boolean;
   onView: (user: AdminUser) => void;
   onToggleBan: (user: AdminUser) => void;
-  onPromote: (user: AdminUser) => void;
 }
 
 export function UsersTable({
@@ -26,18 +21,17 @@ export function UsersTable({
   disabled = false,
   onView,
   onToggleBan,
-  onPromote,
 }: UsersTableProps) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[860px] text-left">
+      <table className="w-full min-w-[880px] text-left">
         <thead>
           <tr className="border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500">
             <th className="rounded-l-xl px-4 py-3">User</th>
             <th className="px-4 py-3">Role</th>
-            <th className="px-4 py-3">Seller Status</th>
-            <th className="px-4 py-3">Account</th>
-            <th className="px-4 py-3">Joined</th>
+            <th className="px-4 py-3">Phone</th>
+            <th className="px-4 py-3">Account Status</th>
+            <th className="px-4 py-3">Registration Date</th>
             <th className="rounded-r-xl px-4 py-3 text-right">Actions</th>
           </tr>
         </thead>
@@ -88,8 +82,8 @@ export function UsersTable({
                   <UserRoleBadge role={user.role} />
                 </td>
 
-                <td className="px-4 py-4">
-                  <SellerStatusBadge status={user.sellerStatus} />
+                <td className="whitespace-nowrap px-4 py-4 text-sm text-gray-600">
+                  {user.phone || "Not provided"}
                 </td>
 
                 <td className="px-4 py-4">
@@ -108,7 +102,6 @@ export function UsersTable({
                       disabled={disabled}
                       onView={() => onView(user)}
                       onToggleBan={() => onToggleBan(user)}
-                      onPromote={() => onPromote(user)}
                     />
                   </div>
                 </td>

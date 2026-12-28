@@ -720,6 +720,46 @@ export function SellerDetails({
                               </dd>
                             </div>
                           ) : null}
+                          {application.approvedAt ? (
+                            <>
+                              <div>
+                                <dt className="text-xs font-medium text-gray-500">
+                                  Approved at
+                                </dt>
+                                <dd className="mt-1 font-semibold text-gray-800">
+                                  {formatDashboardDate(application.approvedAt)}
+                                </dd>
+                              </div>
+                              <div className="sm:col-span-2">
+                                <dt className="text-xs font-medium text-gray-500">
+                                  Approved by
+                                </dt>
+                                <dd className="mt-1 break-all font-mono text-xs text-gray-600">
+                                  {application.approvedBy || "Not recorded"}
+                                </dd>
+                              </div>
+                            </>
+                          ) : null}
+                          {application.rejectedAt ? (
+                            <>
+                              <div>
+                                <dt className="text-xs font-medium text-gray-500">
+                                  Rejected at
+                                </dt>
+                                <dd className="mt-1 font-semibold text-gray-800">
+                                  {formatDashboardDate(application.rejectedAt)}
+                                </dd>
+                              </div>
+                              <div className="sm:col-span-2">
+                                <dt className="text-xs font-medium text-gray-500">
+                                  Rejected by
+                                </dt>
+                                <dd className="mt-1 break-all font-mono text-xs text-gray-600">
+                                  {application.rejectedBy || "Not recorded"}
+                                </dd>
+                              </div>
+                            </>
+                          ) : null}
                           <div className="sm:col-span-2 lg:col-span-3">
                             <dt className="text-xs font-medium text-gray-500">
                               Application ID

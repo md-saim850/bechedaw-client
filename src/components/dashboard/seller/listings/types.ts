@@ -80,6 +80,7 @@ export interface SellerListingsFilterValues {
 export interface ListingCategoryOption {
   value: string;
   label: string;
+  slug?: string;
 }
 
 export interface CreateSellerListingPayload {

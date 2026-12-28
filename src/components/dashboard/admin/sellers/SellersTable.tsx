@@ -31,7 +31,7 @@ export function SellersTable({
             <th className="px-4 py-3">Seller Status</th>
             <th className="px-4 py-3">Application</th>
             <th className="px-4 py-3">Account</th>
-            <th className="px-4 py-3">Applied</th>
+            <th className="px-4 py-3">Registration Date</th>
             <th className="rounded-r-xl px-4 py-3 text-right">Actions</th>
           </tr>
         </thead>
@@ -40,7 +40,7 @@ export function SellersTable({
           {sellers.map((seller) => {
             const displayName = seller.businessName || seller.name || "Unnamed seller";
             const ownerName = seller.name || "Unnamed owner";
-            const dateValue = seller.appliedAt || seller.createdAt;
+            const dateValue = seller.createdAt;
 
             return (
               <tr

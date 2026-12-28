@@ -32,11 +32,7 @@ import {
 } from "@/lib/admin-users";
 import { cn } from "@/lib/utils";
 import { UserActions } from "./UserActions";
-import {
-  AccountStatusBadge,
-  SellerStatusBadge,
-  UserRoleBadge,
-} from "./UserBadges";
+import { AccountStatusBadge, UserRoleBadge } from "./UserBadges";
 import type {
   AdminUser,
   AdminUserDetail,
@@ -50,7 +46,6 @@ interface UserDetailsProps {
   refreshKey?: number;
   onClose: () => void;
   onToggleBan: (user: AdminUser) => void;
-  onPromote: (user: AdminUser) => void;
 }
 
 const ORDER_PAGE_SIZE = 5;
@@ -108,7 +103,6 @@ export function UserDetails({
   refreshKey = 0,
   onClose,
   onToggleBan,
-  onPromote,
 }: UserDetailsProps) {
   const [mounted, setMounted] = useState(false);
   const [detail, setDetail] = useState<AdminUserDetail | null>(null);
@@ -362,7 +356,6 @@ export function UserDetails({
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <UserRoleBadge role={detail.role} />
-                        <SellerStatusBadge status={detail.sellerStatus} />
                         <AccountStatusBadge isBanned={detail.isBanned} />
                       </div>
                     </div>
@@ -373,7 +366,6 @@ export function UserDetails({
                     currentUserId={currentUserId}
                     showLabels
                     onToggleBan={() => onToggleBan(detail)}
-                    onPromote={() => onPromote(detail)}
                   />
                 </div>
 

@@ -61,15 +61,26 @@ export function BrowseFilters({
     onSubmitSearch();
   }
 
-  const selectedCategoryValue = filters.categoryId
-    ? filters.categoryId
+  const matchedCategory = filters.categoryId
+    ? categories.find((item) => item._id === filters.categoryId)
     : filters.category
-      ? `name:${filters.category}`
-      : "all";
+      ? categories.find(
+          (item) =>
+            item.slug === filters.category ||
+            item.name.toLowerCase() === filters.category.toLowerCase(),
+        )
+      : undefined;
+
+  const selectedCategoryValue = matchedCategory
+    ? `id:${matchedCategory._id}`
+    : filters.categoryId
+      ? `legacy:${filters.categoryId}`
+      : filters.category
+        ? `name:${filters.category}`
+        : "all";
 
   const hasLegacyCategoryOnly =
-    Boolean(filters.categoryId) &&
-    !categories.some((item) => item._id === filters.categoryId);
+    Boolean(filters.categoryId) && !matchedCategory;
 
   return (
     <section
@@ -185,13 +196,26 @@ export function BrowseFilters({
               onValueChange={(value) => {
                 if (value === "all") {
                   onFilterChange({ categoryId: "", category: "" });
+                } else if (value.startsWith("id:")) {
+                  const category = categories.find(
+                    (item) => item._id === value.slice(3),
+                  );
+                  if (category) {
+                    onFilterChange({
+                      categoryId: "",
+                      category: category.slug || category.name,
+                    });
+                  }
+                } else if (value.startsWith("legacy:")) {
+                  onFilterChange({
+                    categoryId: value.slice(7),
+                    category: "",
+                  });
                 } else if (value.startsWith("name:")) {
                   onFilterChange({
                     categoryId: "",
                     category: value.slice(5),
                   });
-                } else {
-                  onFilterChange({ categoryId: value, category: "" });
                 }
               }}
               disabled={disabled}
@@ -205,17 +229,19 @@ export function BrowseFilters({
               <SelectContent className="border-gray-200 bg-white text-ink">
                 <SelectItem value="all">All categories</SelectItem>
                 {hasLegacyCategoryOnly && (
-                  <SelectItem value={filters.categoryId}>
+                  <SelectItem value={`legacy:${filters.categoryId}`}>
                     {filters.category || filters.categoryId}
                   </SelectItem>
                 )}
-                {!filters.categoryId && filters.category && (
-                  <SelectItem value={`name:${filters.category}`}>
-                    {filters.category}
-                  </SelectItem>
-                )}
+                {!filters.categoryId &&
+                  filters.category &&
+                  !matchedCategory && (
+                    <SelectItem value={`name:${filters.category}`}>
+                      {filters.category}
+                    </SelectItem>
+                  )}
                 {categories.map((cat) => (
-                  <SelectItem key={cat._id} value={cat._id}>
+                  <SelectItem key={cat._id} value={`id:${cat._id}`}>
                     {cat.name}
                     {typeof cat.listingCount === "number"
                       ? ` (${cat.listingCount})`

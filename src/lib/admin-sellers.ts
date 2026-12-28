@@ -124,6 +124,15 @@ export async function getAdminSellerSales(
   };
 }
 
+export function approveAdminSeller(sellerId: string): Promise<AdminSeller> {
+  return api<AdminSeller>(
+    `/admin/sellers/${encodeURIComponent(sellerId)}/approve`,
+    {
+      method: "PATCH",
+    },
+  );
+}
+
 export function reviewAdminSellerApplication(
   sellerId: string,
   input: { status: "approved" | "rejected"; rejectionReason?: string },

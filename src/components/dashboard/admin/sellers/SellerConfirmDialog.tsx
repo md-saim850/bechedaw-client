@@ -41,7 +41,7 @@ interface ActionCopy {
 
 const ACTION_COPY: Record<AdminSellerAction, ActionCopy> = {
   approve: {
-    title: "Approve seller application?",
+    title: "Approve this seller?",
     confirmLabel: "Approve Seller",
     loadingLabel: "Approving...",
     description: (seller) =>

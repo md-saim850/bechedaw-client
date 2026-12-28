@@ -92,6 +92,7 @@ export function EditListingForm({ listing }: EditListingFormProps) {
     register,
     control,
     handleSubmit,
+    getValues,
     setValue,
     setError,
     clearErrors,
@@ -128,6 +129,38 @@ export function EditListingForm({ listing }: EditListingFormProps) {
       active = false;
     };
   }, [categoriesReloadKey]);
+
+  // Legacy listings stored ids such as "cat-electronics"; map them onto the
+  // managed category option so editing keeps the selected category visible.
+  useEffect(() => {
+    if (categoriesLoading || categories.length === 0) return;
+    const current = getValues("categoryId");
+    if (!current || categories.some((category) => category.value === current)) {
+      return;
+    }
+
+    const legacySlug = current
+      .replace(/^cat-/i, "")
+      .replace(/_/g, "-")
+      .toLowerCase();
+    const match = categories.find((category) => {
+      const candidateSlug =
+        category.slug?.toLowerCase() ||
+        category.label
+          .toLowerCase()
+          .replace(/&/g, "and")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+      return candidateSlug === legacySlug;
+    });
+
+    if (match) {
+      setValue("categoryId", match.value, {
+        shouldDirty: false,
+        shouldValidate: false,
+      });
+    }
+  }, [categories, categoriesLoading, getValues, setValue]);
 
   useEffect(() => {
     existingImagesRef.current = existingImages;

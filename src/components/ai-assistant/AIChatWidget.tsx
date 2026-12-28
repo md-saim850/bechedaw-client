@@ -134,13 +134,19 @@ export function AIChatWidget() {
           products: Array.isArray(reply.products) ? reply.products : [],
         },
       ]);
-    } catch {
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error &&
+        error.message &&
+        error.message !== "Failed to fetch"
+          ? error.message
+          : "I couldn't reach the assistant just now. Please try again.";
       setMessages((current) => [
         ...current,
         {
           id: makeId(),
           role: "assistant",
-          content: "I couldn't reach the assistant just now. Please try again.",
+          content: errorMessage,
           failed: true,
         },
       ]);

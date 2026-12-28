@@ -20,12 +20,34 @@ export interface AssistantReply {
   products: AssistantProduct[];
 }
 
-export function askBechedawAssistant(
+interface AssistantApiPayload {
+  message?: string;
+  reply?: string;
+  products?: AssistantProduct[];
+}
+
+export async function askBechedawAssistant(
   message: string,
   history: AssistantTurn[],
-) {
-  return api<AssistantReply>("/ai/chat", {
+): Promise<AssistantReply> {
+  const payload = await api<AssistantApiPayload>("/ai/chat", {
     method: "POST",
     body: JSON.stringify({ message, history }),
   });
+
+  const reply =
+    typeof payload?.message === "string" && payload.message.trim()
+      ? payload.message
+      : typeof payload?.reply === "string" && payload.reply.trim()
+        ? payload.reply
+        : "";
+
+  if (!reply) {
+    throw new Error("The assistant returned an empty response. Please try again.");
+  }
+
+  return {
+    message: reply,
+    products: Array.isArray(payload?.products) ? payload.products : [],
+  };
 }

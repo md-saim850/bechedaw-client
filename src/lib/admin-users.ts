@@ -106,11 +106,4 @@ export function updateAdminUserBanStatus(
   );
 }
 
-export function promoteAdminUserToSeller(
-  userId: string,
-): Promise<AdminUser> {
-  return api<AdminUser>(
-    `/admin/users/${encodeURIComponent(userId)}/promote`,
-    { method: "PATCH" },
-  );
-}
+

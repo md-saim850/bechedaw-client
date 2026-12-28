@@ -46,7 +46,6 @@ const benefits: BenefitItem[] = [
     description:
       "An AI-powered assistant to help you discover approved listings and compare deals is currently in development for an upcoming release.",
     icon: Sparkles,
-    badge: "Upcoming",
   },
 ];
 

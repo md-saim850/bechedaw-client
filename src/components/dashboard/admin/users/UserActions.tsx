@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  Ban,
-  Eye,
-  ShieldCheck,
-  UserCheck,
-} from "lucide-react";
+import { Ban, Eye, ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -18,7 +13,6 @@ interface UserActionsProps {
   showLabels?: boolean;
   onView?: () => void;
   onToggleBan?: () => void;
-  onPromote?: () => void;
 }
 
 export function UserActions({
@@ -28,13 +22,10 @@ export function UserActions({
   showLabels = false,
   onView,
   onToggleBan,
-  onPromote,
 }: UserActionsProps) {
   const isSelf = !currentUserId || currentUserId === user._id;
   const isAdmin = user.role === "admin";
   const canModerate = !isSelf && !isAdmin;
-  const canPromote =
-    canModerate && user.role === "user" && !user.isBanned;
   const buttonClass = showLabels
     ? "rounded-xl"
     : "h-8 w-8 rounded-lg";
@@ -88,25 +79,6 @@ export function UserActions({
             <Ban size={iconSize} />
           )}
           {showLabels ? (user.isBanned ? "Unban" : "Ban") : null}
-        </Button>
-      ) : null}
-
-      {canPromote && onPromote ? (
-        <Button
-          type="button"
-          variant="outline"
-          size={showLabels ? "sm" : "icon"}
-          onClick={onPromote}
-          disabled={disabled}
-          title="Promote to seller"
-          aria-label="Promote to seller"
-          className={cn(
-            buttonClass,
-            "border-green-200 text-leaf hover:bg-green-50 hover:text-leaf",
-          )}
-        >
-          <UserCheck size={iconSize} />
-          {showLabels ? "Promote" : null}
         </Button>
       ) : null}
     </div>
