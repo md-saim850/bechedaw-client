@@ -1,6 +1,4 @@
-import { api, apiWithMeta } from "@/lib/api";
-import { getClientToken } from "@/lib/get-client-token";
-import { apiUrl } from "@/lib/api-config";
+import { api, apiFetch, apiWithMeta } from "@/lib/api";
 import type {
   AdminSellerApplication,
   SellerApplicationStatus,
@@ -87,11 +85,7 @@ export function reviewSellerApplication(
 }
 
 export async function getSellerApplicationDocument(documentUrl: string) {
-  const token = typeof window !== "undefined" ? await getClientToken() : undefined;
-  const response = await fetch(apiUrl(documentUrl), {
-    credentials: "include",
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
+  const response = await apiFetch(documentUrl);
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     throw new Error(body.message || "Unable to load verification document");

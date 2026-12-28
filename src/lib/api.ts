@@ -1,20 +1,33 @@
 import { getClientToken } from "@/lib/get-client-token";
 import { apiUrl } from "@/lib/api-config";
 
-async function request(path: string, init: RequestInit = {}): Promise<unknown> {
+export async function apiFetch(
+  path: string,
+  init: RequestInit = {},
+): Promise<Response> {
   const token =
     typeof window !== "undefined" ? await getClientToken() : undefined;
   const isFormData =
     typeof FormData !== "undefined" && init.body instanceof FormData;
-  const response = await fetch(apiUrl(path), {
+  const headers = new Headers(init.headers);
+  if (!isFormData && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  } else {
+    headers.delete("Authorization");
+  }
+
+  return fetch(apiUrl(path), {
     ...init,
     credentials: "include",
-    headers: {
-      ...(isFormData ? {} : { "Content-Type": "application/json" }),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...init.headers,
-    },
+    headers,
   });
+}
+
+async function request(path: string, init: RequestInit = {}): Promise<unknown> {
+  const response = await apiFetch(path, init);
   if (!response.ok) {
     const body = await response
       .json()
